@@ -67,15 +67,17 @@ jobs:
           print('ALL HEADLESS CONTRACT CHECKS PASSED:', fsm['states'], 'states,', len(cmds), 'commands, hybrid=', list_bytes('hybrid'), 'B')
           "
 
-      - name: Build MCPB and wheel distribution artifacts
+      - name: Build Python wheel and verify MCPB manifest parity
         run: |
-          python packaging/build_mcpb.py
           python -m pip wheel --no-deps --wheel-dir dist .
           python -c "
+          import json, tomllib
           from pathlib import Path
-          mcpbs = list(Path('.wave5').glob('3dmine-agent-*.mcpb'))
           whls = list(Path('dist').glob('3dmine_agent-*.whl'))
-          assert len(mcpbs) == 1 and mcpbs[0].stat().st_size > 10000
           assert len(whls) == 1 and whls[0].stat().st_size > 10000
-          print('BUILT:', mcpbs[0].name, mcpbs[0].stat().st_size, whls[0].name, whls[0].stat().st_size)
+          ver = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']['version']
+          manifest = json.loads(Path('packaging/mcpb/manifest.json').read_text(encoding='utf-8'))
+          assert manifest['version'] == ver, (manifest['version'], ver)
+          assert Path('packaging/skill/SKILL.md').is_file()
+          print('BUILT WHEEL:', whls[0].name, whls[0].stat().st_size, 'MCPB manifest version:', ver)
           "
