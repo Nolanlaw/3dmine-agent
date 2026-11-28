@@ -23,8 +23,8 @@
 
 通过解析 `E:\3DMine\common\cui\` 4 套界面 XML、`E:\3DMine\bin\nt_x64\` 全部 `Module_*.dll`、`dbghelp.dll` 反修饰 C++ 导出表及示例文件头，揭开 3DMine 的真实底层面貌：
 
-1. **759 项功能命令 × 36 个模块命名空间全盘映射**
-   跨标准、煤炭、地勘、通风 4 套界面共提取 **759 个唯一 `AppServer*` 命令**与 **34 个命令行别名**（`alias_default.xml`），且全部由 `E:\3DMine\common\config\app_module.txt` 动态挂载的 33 个 MFC 扩展 DLL 驱动。
+1. **753 条实时命令 × 35 个命名空间**
+   从标准、煤炭、地勘、通风 4 套中文界面提取 **753 条实时命令**（含 `AppServer*` 与 `AppModuleMapgis::*`）及 **27 条仅出现在 XML 注释中的命令**，共 **780 条**。**34 个别名**对应 **37 组绑定**，其中 `op`、`ch`、`mo` 的目标随界面变化。
    > **此前常被忽视的“隐藏专业刚需模块”**（实测确认全部存在于本地 `bin\nt_x64\`）：
    > - `AppServerM21`（3 项）：**传统块段法**（`TraditonResourceCaculate` / `Lable` / `Report`——国内储量核实报告高频刚需）；
    > - `AppServerM19`（9 项）：**网格模型与三级矿量**（`AssignMinedBlock` / `AssignResClass` / `AssignTriMine` / `AssignAuGrade`）；
@@ -57,7 +57,7 @@
 
 | 学科领域与权威文献 | 核心理论 / 算法机制 | 在 3DMine Agent 中的具体工程化落地 |
 | :--- | :--- | :--- |
-| **Agent-Computer Interface (HCI/SE)**<br/>Yang et al., *SWE-agent*, NeurIPS 2024；Anthropic *Building Effective Agents*；Cloudflare *Code Mode* | LLM 对百余个扁平 JSON Schema 工具会出现严重注意力和上下文衰减（Tool Bloat）；将“工具发现 + 类型化代码编排 + 紧凑观测反馈”分离为专门的 ACI 层可令成功率大幅跃升。 | **三档极简表面 + FTS5 发现 + PTC 沙盒**：默认仅暴露 22 个正交核心工具（`< 20 KB`）；759 条命令 + 100 MB 原厂 `.chm` 手册编译进本地 SQLite FTS5，按需召回；批量建模通过 `dmine_py_sandbox` 一次性执行强类型脚本。 |
+| **Agent-Computer Interface (HCI/SE)**<br/>Yang et al., *SWE-agent*, NeurIPS 2024；Anthropic *Building Effective Agents*；Cloudflare *Code Mode* | LLM 对百余个扁平 JSON Schema 工具会出现严重注意力和上下文衰减（Tool Bloat）；将“工具发现 + 类型化代码编排 + 紧凑观测反馈”分离为专门的 ACI 层可令成功率大幅跃升。 | **三档工具面与 FTS5 发现**。默认 22 项工具，`tools/list` 小于 22,000 字节。FTS5 收录 753 实时 + 27 注释 = 780 条命令、37 组别名绑定和 231 篇 CHM 帮助正文。Wave 1 Code Mode 通过能力校验执行类型化声明式计划。 |
 | **Capability Security (AI 安全)**<br/>Debenedetti et al., *CaMeL: Defeating Prompt Injections by Design*, 2025/SaTML 2026 | 不可信外部数据（矿区备注、网页、DXF 图层文本）绝不可直接影响执行控制流；控制流与数据流必须在架构层硬隔离。 | **Control/Data 分离编译器**：外部 CSV/MDB/DXF/CHM 字节只进 Data Plane；LLM 生成的意图必须编译为静态类型化的 **`MinePlan IR`** 并绑定服务签发的有期限、限工作区代际的 `CapabilityHandle`。 |
 | **Formal Methods & Crash Recovery**<br/>Lamport, *Specifying Systems (TLA+)*；Mohan et al., *ARIES WAL*, ACM TODS 1992；Meyer, *Design by Contract*, 1992 | 并发提交、超时未知状态（`OUTCOME_UNKNOWN`）、脏进程池回收无法靠单元测试穷尽；必须先形式化验证协议不变量，并采用 `STEAL/NO-FORCE` 预写日志对账。 | **`dmine_full_protocol.tla` + ARIES 启发式账本**：所有写操作落盘 `DISPATCHING` 预写日志与稳定 `operation_id`；断连恢复先对账原 ID 禁止重放；`WorkspaceGenerationPublisher` 在 OS 文件锁内执行 CAS 指针切换。 |
 | **Software Testing (Oracle Problem)**<br/>Chen et al., *Metamorphic Testing*, 1998/2018；McKeeman, *Differential Testing*, 1998 | 矿业三维体积与克里金估值没有唯一解析“真值”（Test Oracle Problem），传统单点断言无法捕获隐藏算法 bug。 | **MR1–MR6 蜕变测试 + 跨内核差分测试**：自动生成空间刚体旋转、坐标平移、基台缩放、密度倍增、对称切割变形输入，校验 3DMine 与独立 `SciPy/PyKrige/trimesh` 内核及 `Surpac` 的一致边界。 |
@@ -143,8 +143,8 @@ flowchart TB
     end
 
     subgraph Surface["极简认知表面 (Cognitive Load Optimized)"]
-        S_MODE["compact(15) / hybrid(22, <20KB) / code_mode"]
-        FTS["本地 SQLite FTS5 知识库: 759 CUI命令 + 34别名 + 80+ mine.pyd类 + 100MB CHM手册"]
+        S_MODE["compact(15) / hybrid(22, <22,000 B) / code_mode"]
+        FTS["本地 SQLite FTS5 · 753 实时 + 27 注释 + 37 组别名绑定 + 96 mine.pyd 类 + 231 篇 CHM 正文"]
     end
 
     subgraph Kernel["控制与形式化内核 (Control Plane)"]
@@ -183,11 +183,11 @@ flowchart TB
 | 通道 | 核心原理（实测支撑） | 为什么必须这样设计 | 涵盖核心功能 |
 | :--- | :--- | :--- | :--- |
 | **Tier L0**<br/>无头开放引擎 | 纯 Python 3.12+（Access ODBC、trimesh、PyVista、SciPy、PROJ、Shapely），**零 3DMine 进程开销** | 避开软件启动成本与闪退风险；做独立于 3DMine 算子的数学与拓扑核验（DO-178C 独立性） | `.mdb` 钻孔清洗与 SPE-84246 测斜、网格水密自交防火墙、`.blk` 头与明码分析、变差函数与 QKNA、CGCS2000 转换 |
-| **Tier L1**<br/>C++ 进程内桥接 | VC10 ABI 兼容的 `Module_99_AgentBridge.dll`，经隔离 `app_module.txt` 加载；本地 ACL Named Pipe + `PostMessage` 主线程执行 | 彻底解决 **3DMine 无 COM 且大部分高级菜单无脚本 API** 的痛点；能直接调用 `MineApi::AppClient::BlockReportInsideSolid`、`GetActiveDbDatabase`、`GetActiveHView` 与 `RunCommand`；内置模态 `WM_INITDIALOG` Hook | 调度全部 759 条 `AppServerM*::*` 非交互或半自动命令、`AppServerM11` 跨格式读写、进程内无黑屏视口截图与 PDF 出图 |
+| **Tier L1**<br/>C++ 进程内桥接 | VC10 ABI 兼容的 `Module_99_AgentBridge.dll`，经隔离 `app_module.txt` 加载；本地 ACL Named Pipe + `PostMessage` 主线程执行 | 彻底解决 **3DMine 无 COM 且大部分高级菜单无脚本 API** 的痛点；能直接调用 `MineApi::AppClient::BlockReportInsideSolid`、`GetActiveDbDatabase`、`GetActiveHView` 与 `RunCommand`；内置模态 `WM_INITDIALOG` Hook | 对 753 条实时命令逐项验证调度覆盖、`AppServerM11` 跨格式读写、进程内无黑屏视口截图与 PDF 出图 |
 | **Tier L2**<br/>受保护 Py2.7 沙盒 | 隔离启动器通过进程局部环境注入合法 `python27.dll` 并加载 `Module_40_Python.dll`；Py3 控制面生成静态参数化代码片段交 Py2 执行并有崩溃看门狗 | 激活原生 `mine.pyd` 80+ 类与 `mine_enum.py`，同时把循环/容错/类型校验留在 Py3，消除 `mine.pyd` 传参错即闪退的黑盒隐患 | `GeLinkTriangle` 连三角网、`GeProfile2DBoundary` 剖面边界、`pyDb3DPolyline`/`pyDbFace` 批量建模、`pyDrillHoleDatabase`、`pyBlockModel`、`pyPaperLayout` |
 | **Tier L3**<br/>同桌面 UIA+MSAA 兜底 | 私有桌面 `CreateDesktopW` 预热池 + **运行于同一私有桌面的独立探针进程**（UIA + MSAA `IAccessible` 混合遍历 BCGControlBar） | 解决 `BCGCBPRO` 虚拟控件 UIA 盲区，并绕过跨桌面 COM Marshaling 死锁与不可见桌面截图黑屏 | 复杂多参数 MFC 弹窗收口：`Module_14_Opt`（境界优化）、`Module_16`（地下排产）、`Module_9_Vent`（通风解算）、`Module_10`（扇形炮孔） |
 
-### 3.3 全 759 项功能全覆盖路由表（12 大专业场景，无遗漏）
+### 3.3 全 753 项功能全覆盖路由表（12 大专业场景，无遗漏）
 
 1. **钻孔库与地质编录 (`M5Core` 47 + `M5Ext` 20)**：L0 `.mdb` 体检 $\rightarrow$ L2 `pyDrillHoleDatabase` 建孔迹/柱状图 $\rightarrow$ L1 特高品位截断/组合样/传统块段对比。
 2. **2D/3D CAD 与编辑 (`M1` 92 + `M2` 37 + `M34_Xie` 3)**：L2 `pyDb3DPolyline`/`pyDbPoint` + L1 34 别名指令；自动环向与共面节点冗余清理。
@@ -210,7 +210,7 @@ flowchart TB
 │   ├── adr/                              # ADR-001 ~ ADR-010 架构决策记录
 │   ├── formal/                           # dmine_full_protocol.tla & .cfg (TLC 2.19)
 │   ├── GEO_ICD_V2.md                     # 9-Facet 跨软件交换契约与消费回执
-│   ├── REACHABILITY_LEDGER.md            # 759 条命令逐条可达性、通道与限制台账
+│   ├── REACHABILITY_LEDGER.md            # 753 条命令逐条可达性、通道与限制台账
 │   └── DMINE_BENCH_V1.md                 # 120 题三轨评测规范与 Wilson 95% CI 口径
 ├── native/
 │   ├── Module_99_AgentBridge/            # VC10 ABI C++ In-Process Add-in + Named Pipe
@@ -220,10 +220,10 @@ flowchart TB
 │   ├── cli.py                            # CLI-Anything 风格 dmine-cli (--json & REPL)
 │   ├── sdk.py                            # Python 3.12+ 面向对象 SDK (MineClient/Workspace)
 │   ├── surfaces.py                       # compact(15) / hybrid(22) / code_mode 工具面
-│   ├── catalog_fts.py                    # 759 命令 + 80+ mine.pyd + 100MB CHM FTS5 检索
+│   ├── catalog_fts.py                    # 780 条命令记录、37 组别名绑定、96 个 native 类和 231 篇 CHM 正文
 │   ├── camel_ir.py                       # CaMeL 能力令牌 + MinePlan IR DAG 编译器
 │   ├── ledger.py                         # ARIES WAL + Generation CAS + 进程池调度
-│   ├── shadow_launcher.py                # 零污染影分身启动器 (隔离注入 py27 & bridge)
+│   ├── shadow_launcher.py                # Wave 1 隔离工作区物理只读副本，规避 NTFS Junction 透明写穿风险
 │   ├── digital_twin.py                   # 增量观测 Diff + 模态对话框状态机
 │   ├── observability.py                  # OpenTelemetry 6-Span + 半开熔断器
 │   ├── headless/                         # Tier L0: mdb_drillhole / mesh_firewall / blk / geostat / crs
@@ -317,7 +317,7 @@ flowchart TB
 flowchart LR
     P0["Phase 0: TLA+ 形式化协议 + FTS5 知识引擎 + Shadow 隔离器"] --> P1["Phase 1: Tier L0 无头引擎 + 2-Manifold 防火墙 + MR1-MR6"]
     P0 --> P2["Phase 2: Tier L1 C++ Bridge + Tier L2 Py2.7 沙盒"]
-    P1 --> P3["Phase 3: Tier L3 同桌面 UIA/MSAA + 759 命令全路由台账"]
+    P1 --> P3["Phase 3: Tier L3 同桌面 UIA/MSAA + 753 命令全路由台账"]
     P2 --> P3
     P3 --> P4["Phase 4: CaMeL MinePlan IR + Digital Twin + geo-icd/v2 互通"]
     P4 --> P5["Phase 5: 3DMineBench v1.0 (120题) + IQ/OQ/PQ + .mcpb/SBOM 发布"]
@@ -327,10 +327,10 @@ flowchart LR
 
 | 阶段 | 核心交付物（Owns） | 依赖 | 决定性硬验收门禁（Fail-Closed Gate） |
 | :--- | :--- | :---: | :--- |
-| **Phase 0**<br/>形式化与知识底座 | • `dmine_full_protocol.tla` / `.cfg`<br/>• `catalog_fts.py` (759 命令 + CHM 索引)<br/>• `shadow_launcher.py` + `ledger.py`<br/>• `mcp_server.py` (22 工具 `hybrid` 骨架) | — | ① `TLC 2.19` 状态全穷举 `0` 错误；<br/>② `dmine_discover` 实测 Top-5 命中率 $\ge 98\%$，`tools/list` `< 22 KB`；<br/>③ 验证 `E:\3DMine` 原安装目录 SHA-256 **零变动**。 |
+| **Phase 0**<br/>形式化与知识底座 | • `dmine_full_protocol.tla` / `.cfg`<br/>• `catalog_fts.py`（753 实时 + 27 注释 = 780 条命令、37 组别名绑定和 CHM 索引）<br/>• `shadow_launcher.py` + `ledger.py`<br/>• `mcp_server.py`（22 工具 `hybrid`） | — | ① TLC 2.19 状态全穷举 `0` 错误<br/>② `dmine_discover` 实测 Top-5 命中率 $\ge 98\%$，`tools/list` 严格低于 22,000 字节<br/>③ `E:\3DMine` 原安装目录 SHA-256 **零变动** |
 | **Phase 1**<br/>L0 无头防火墙 | • `mdb_drillhole.py` / `blk_parser.py`<br/>• `mesh_firewall.py` (2-Manifold/自交)<br/>• `geostat_cross.py` / `crs_guard.py`<br/>• `metamorphic_suite.py` (MR1–MR6) | P0 | ① `E:\3DMine\demo\金属矿山示例` 副本通过全套只读审计；<br/>② 自交网/破洞/40M 假东距/缺体重 4 类负例 **100% 拦截**；<br/>③ MR1–MR6 六项蜕变关系回归全绿。 |
 | **Phase 2**<br/>L1/L2 原生穿透 | • `Module_99_AgentBridge.dll` (VC10)<br/>• `native_pipe_client.py`<br/>• `py27_sandbox.py` (隔离 `python27.dll`) | P0, P1 | ① A $\rightarrow$ B $\rightarrow$ A 进程池压测 `0` 状态泄漏；<br/>② 故障注入（超断连/强杀）后按 `operation_id` 对账不双写；<br/>③ `BlockReportInsideSolid` 与 L0 计算体积残差 $\le 0.5\%$；独立新进程重开验证通过。 |
-| **Phase 3**<br/>L3 混合 UI 与全命令覆盖 | • `DmineUiaProbe.exe` (UIA + MSAA)<br/>• `private_desktop.py` + 模态拦截<br/>• `REACHABILITY_LEDGER.md` (759 项) | P2 | ① 模态弹出后用旧 `ui_tree_revision` 发起输入 100% 拒绝；<br/>② 露天优化、地下排产、通风解算（$\sum Q = 0$）、中深孔爆破各跑通至少 1 条端到端真实样本并重开读回。 |
+| **Phase 3**<br/>L3 混合 UI 与全命令覆盖 | • `DmineUiaProbe.exe` (UIA + MSAA)<br/>• `private_desktop.py` + 模态拦截<br/>• `REACHABILITY_LEDGER.md` (753 项) | P2 | ① 模态弹出后用旧 `ui_tree_revision` 发起输入 100% 拒绝；<br/>② 露天优化、地下排产、通风解算（$\sum Q = 0$）、中深孔爆破各跑通至少 1 条端到端真实样本并重开读回。 |
 | **Phase 4**<br/>IR 编译与五软件互联 | • `camel_ir.py` (DAG + `elicitation`)<br/>• `digital_twin.py` + `visual_diff.py`<br/>• `geo-icd/v2` 跨软件交换套件 | P1, P3 | ① 外部文本恶意指令注入 100% 在 CaMeL 编译期拒绝；<br/>② `3DMine <-> Surpac / MapGIS / ArcGIS / CorelDRAW` 往返坐标零漂移且保留 9-Facet 属性矩阵。 |
 | **Phase 5**<br/>评测、资质与开源发布 | • `3DMineBench v1.0` (30+60+30=120 题)<br/>• `dmine_doctor.py` (IQ/OQ/PQ)<br/>• `sbom.spdx.json` / `.mcpb` / `Doctor.cmd` | P4 | ① `3DMineBench` 全 120 题实机运行与 Wilson 95% CI 达标；<br/>② `stdio`(fd-1 隔离) & `Streamable HTTP`(同源校验) 通过；<br/>③ SPDX `0` 未解析许可。 |
 
@@ -340,4 +340,4 @@ flowchart LR
 
 1. **VC10 ABI 兼容性与编译环境缺失**：若目标机缺少 MSVC v100 工具集，首选随仓库发布预编译并经哈希锁定的 `Module_99_AgentBridge.dll`；极端不兼容时 1 秒自动降级到 `Tier L0 + L2 + L3` 运行模式（只影响性能，不破坏功能完整性）。
 2. **版本升级漂移（2017.5 $\rightarrow$ 3DMine Plus H 版/订阅版）**：严格实行基线指纹门禁，`dmine_doctor.py` 检测目标安装与基线 SHA-256 差异后，未认证新版本自动把 `Tier L1/L2` 切入 `COMPATIBILITY_DIFF_REQUIRED` 保护态，由 `L0 + L3` 安全承接，直到新版本通过 `3DMineBench` 回归认证。
-3. **绝对无破坏回滚**：所有原安装目录只读联接、所有用户资料先算 SHA-256 后入 CAS 复制到工作区沙盒、所有发布以 `Generation` 原子指针推进——任何阶段发生崩溃，删除当次任务沙盒或切回上一已验证 `Generation` 即可在 1 秒内 100% 恢复原状。
+3. **隔离与回滚**。Wave 1 将原安装二进制复制到隔离工作区并设为只读，规避 NTFS Junction 透明写穿风险。用户资料按 SHA-256 进入工作区 CAS。发布通过 `Generation` 原子指针推进，恢复时根据经核验的指针和操作回执收敛。

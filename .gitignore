@@ -1,0 +1,10 @@
+.wave1/
+.shadow-runtime/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+

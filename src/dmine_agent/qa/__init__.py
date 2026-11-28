@@ -1,0 +1,1 @@
+"""Independent mining verification."""
