@@ -4,16 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "3dmine-agent"
-version = "0.1.0"
-description = "Read-only headless mining workflows and a fenced local control plane"
+version = "1.0.0"
+description = "Local 3DMine mining audits, capability-bound plans and fenced native sessions"
 readme = "README.md"
 requires-python = ">=3.12"
 license = {text = "Apache-2.0"}
-dependencies = ["mcp>=1.28,<2", "jsonschema>=4", "numpy>=1.26", "scipy>=1.11", "shapely>=2", "pyproj>=3.6"]
+dependencies = ["mcp>=1.28,<2", "jsonschema>=4", "numpy>=1.26", "scipy>=1.11", "shapely>=2", "pyproj>=3.6", "Pillow>=10"]
 
 [project.optional-dependencies]
 plot = ["matplotlib>=3.8"]
-test = ["pytest>=8", "matplotlib>=3.8"]
+test = ["pytest>=8", "matplotlib>=3.8", "packaging>=24.2"]
 
 [project.scripts]
 dmine-cli = "dmine_agent.cli:main"

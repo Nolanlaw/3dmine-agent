@@ -1,1 +1,3 @@
-"""3DMine Agent Wave 1."""
+"""3DMine Agent local control plane."""
+
+__version__ = "1.0.0"

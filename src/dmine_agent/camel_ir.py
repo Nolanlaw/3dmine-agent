@@ -94,6 +94,7 @@ class InputPort:
     kind: str
     data: bool = False
     required: bool = True
+    output_kind: str | None = None
 
 
 @dataclass(frozen=True)
@@ -103,6 +104,9 @@ class Operation:
     outputs: Mapping[str, str]
     checks: Mapping[str, str] = field(default_factory=dict)
     requires_crs: bool = False
+    cacheable: bool = False
+    changes_session: bool = False
+    optional_outputs: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -114,6 +118,15 @@ class CompiledNode:
     depends_on: tuple[str, ...]
     checks: Mapping[str, object]
     cache_key: str
+    cacheable: bool
+
+
+@dataclass(frozen=True)
+class DataText:
+    """An external text observation with provenance. It is never a control value."""
+
+    source: str
+    text: str
 
 
 @dataclass(frozen=True)
@@ -122,11 +135,13 @@ class CompiledPlan:
     expected_generation: int
     nodes: tuple[CompiledNode, ...]
     elicitation: tuple[dict, ...]
+    spatial_reference: SpatialReference | None = None
 
     def receipt(self):
         return {"status": "blocked" if self.elicitation else "ready", "operation_id": self.operation_id,
                 "expected_generation": self.expected_generation, "elicitation": list(self.elicitation),
-                "order": [n.id for n in self.nodes], "cache_keys": {n.id: n.cache_key for n in self.nodes}}
+                "order": [n.id for n in self.nodes], "cache_keys": {n.id: n.cache_key for n in self.nodes},
+                "lowering": {n.id: n.route.value for n in self.nodes}}
 
 
 def _object(value, allowed, label):
@@ -136,12 +151,13 @@ def _object(value, allowed, label):
 
 
 def _identifier(value):
-    return isinstance(value, str) and bool(IDENTIFIER.fullmatch(value))
+    return type(value) is str and bool(IDENTIFIER.fullmatch(value))
 
 
 def _scalar(kind, value):
     if kind == "number":
-        return type(value) in {float, int} and math.isfinite(value)
+        return (type(value) is int and value.bit_length() <= 1024 or
+                type(value) is float and math.isfinite(value))
     if kind == "positive":
         return _scalar("number", value) and value > 0
     if kind == "boolean":
@@ -152,7 +168,7 @@ def _scalar(kind, value):
         return isinstance(value, str) and len(value) <= 193 and "/" in value and all(
             _identifier(part) for part in value.split("/", 1))
     if kind == "field":
-        return isinstance(value, str) and bool(re.fullmatch(r"[\w]{1,64}", value))
+        return type(value) is str and bool(re.fullmatch(r"[\w]{1,64}", value))
     raise ValueError(f"unknown control port type {kind}")
 
 
@@ -185,7 +201,7 @@ def compile_plan(plan, *, workspace, generation, authority, operations, assets) 
         if not isinstance(op, str) or op not in operations or op not in handle.scopes:
             raise PermissionError("operation absent from capability or closed registry")
         spec = operations[op]
-        if node.get("route") != spec.route.value:
+        if "route" in node and node["route"] != spec.route.value:
             raise PermissionError("operation route disagrees with closed registry")
         definitions[name] = (node, spec)
     compiled = {}
@@ -219,20 +235,19 @@ def compile_plan(plan, *, workspace, generation, authority, operations, assets) 
                     elicitation.append({"node": name, "field": field_name, "expected": port.kind})
                 continue
             value = inputs[field_name]
-            if port.data:
-                if not isinstance(value, str):
+            ref = OUTPUT.fullmatch(value) if type(value) is str and (port.data or port.output_kind) else None
+            if ref is not None:
+                upstream, output = ref.groups()
+                if upstream not in deps or definitions[upstream][1].outputs.get(output) != (port.output_kind or port.kind):
+                    raise ValueError(f"incompatible or undeclared output reference in {name}.{field_name}")
+                evidence = ["output", upstream, output, compiled[upstream].cache_key]
+            elif port.data:
+                if type(value) is not str:
                     raise ValueError(f"{name}.{field_name} requires a data reference")
-                ref = OUTPUT.fullmatch(value)
-                if ref is not None:
-                    upstream, output = ref.groups()
-                    if upstream not in deps or definitions[upstream][1].outputs.get(output) != port.kind:
-                        raise ValueError(f"incompatible or undeclared output reference in {name}.{field_name}")
-                    evidence = ["output", upstream, output, compiled[upstream].cache_key]
-                else:
-                    binding = assets.get(value)
-                    if binding is None or binding.kind != port.kind:
-                        raise PermissionError(f"unregistered or incompatible data binding in {name}.{field_name}")
-                    evidence = ["asset", value, binding.digest]
+                binding = assets.get(value)
+                if binding is None or binding.kind != port.kind:
+                    raise PermissionError(f"unregistered or incompatible data binding in {name}.{field_name}")
+                evidence = ["asset", value, binding.digest]
             else:
                 if not _scalar(port.kind, value):
                     raise ValueError(f"wrong control type for {name}.{field_name}")
@@ -241,13 +256,15 @@ def compile_plan(plan, *, workspace, generation, authority, operations, assets) 
         for key, value in checks.items():
             if not _scalar(spec.checks[key], value):
                 raise ValueError(f"wrong check type for {name}.{key}")
-        key = hashlib.sha256(_json([workspace, generation, node["op"], spec.route, spatial,
+        cacheable = spec.cacheable and all(compiled[dep].cacheable for dep in deps)
+        key = hashlib.sha256(_json(["dmine-cache/v1", workspace, node["op"], spec.route,
+                                    spatial if spec.requires_crs else None,
                                     dependency_hashes, ordered_inputs, checks])).hexdigest()
         compiled[name] = CompiledNode(name, node["op"], spec.route, MappingProxyType(dict(inputs)),
-                                      tuple(deps), MappingProxyType(dict(checks)), key)
+                                      tuple(deps), MappingProxyType(dict(checks)), key, cacheable)
         stack.remove(name)
         return compiled[name]
 
     for name in definitions:
         visit(name)
-    return CompiledPlan(plan["operation_id"], generation, tuple(compiled.values()), tuple(elicitation))
+    return CompiledPlan(plan["operation_id"], generation, tuple(compiled.values()), tuple(elicitation), reference)

@@ -1,5 +1,7 @@
 """Local Python entry point for registered data and capability-bound plans."""
 
+from collections import OrderedDict
+from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
@@ -8,35 +10,46 @@ from threading import RLock
 from types import MappingProxyType
 
 from .baseline import PROJECT, is_link, sha256
-from .camel_ir import CapabilityAuthority, DataBinding, InputPort, Operation, compile_plan
+from .camel_ir import CapabilityAuthority, DataBinding, InputPort, Operation, OUTPUT, compile_plan
 from .catalog_fts import Catalog
 from .executors.ports import Dispatch, Route
+from .executors.py27_sandbox import Py27SandboxError
 from .headless.blk_parser import audit_native
 from .headless.crs_guard import SpatialReference, check_point
 from .headless.mdb_drillhole import audit_mdb
 from .headless.mesh_firewall import audit_mesh, repair_winding
+from .observability import CircuitBreaker, CircuitOpen, Trace, TraceBuffer, request_traceparent
+
+_UI_REVISION = InputPort("revision", output_kind="ui_state")
 
 OPERATIONS = {
     "drillhole.mdb_audit@1": Operation(Route.L0, {
         "mdb_ref": InputPort("mdb", data=True), "grade_field": InputPort("field", required=False),
         "length": InputPort("positive", required=False),
-    }, {"audit": "drillhole_audit"}, {"min_curvature": "boolean", "forbid_overlap": "boolean", "sentinel": "number"}),
+    }, {"audit": "drillhole_audit"}, {"min_curvature": "boolean", "forbid_overlap": "boolean", "sentinel": "number"},
+                                     cacheable=True),
     "solid.firewall_check@1": Operation(Route.L0, {"solid_ref": InputPort("mesh", data=True)},
                                        {"audit": "mesh_audit", "clean_solid": "mesh"},
                                        {"require_2_manifold": "boolean", "forbid_self_intersection": "boolean",
-                                        "auto_fix_winding": "boolean"}),
-    "native.header@1": Operation(Route.L0, {"file_ref": InputPort("native", data=True)}, {"header": "native_header"}),
+                                        "auto_fix_winding": "boolean"}, cacheable=True),
+    "native.header@1": Operation(Route.L0, {"file_ref": InputPort("native", data=True)}, {"header": "native_header"},
+                                 cacheable=True),
     "mesh.volume@1": Operation(Route.L0, {"mesh_ref": InputPort("mesh", data=True)}, {"volume_m3": "number"},
-                              requires_crs=True),
+                              requires_crs=True, cacheable=True),
     "bridge.inspect@1": Operation(Route.L1, {}, {"ui_state": "ui_state"}),
     "bridge.open@1": Operation(Route.L1, {"file_ref": InputPort("drawing", data=True),
-                                         "ui_tree_revision": InputPort("revision")}, {"ui_state": "ui_state"}),
-    "bridge.zoom_back@1": Operation(Route.L1, {"ui_tree_revision": InputPort("revision")}, {"ui_state": "ui_state"}),
-    "bridge.fit_world@1": Operation(Route.L1, {"ui_tree_revision": InputPort("revision")}, {"ui_state": "ui_state"}),
-    "bridge.capture@1": Operation(Route.L1, {"ui_tree_revision": InputPort("revision")},
-                                {"ui_state": "ui_state", "artifact": "viewport_artifact"}),
-    "bridge.solid_geometry@1": Operation(Route.L1, {"ui_tree_revision": InputPort("revision")},
-                                        {"ui_state": "ui_state", "artifact": "native_solid_report"}),
+                                         "ui_tree_revision": _UI_REVISION}, {"ui_state": "ui_state"},
+                                changes_session=True),
+    "bridge.zoom_back@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION}, {"ui_state": "ui_state"},
+                                     changes_session=True),
+    "bridge.fit_world@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION}, {"ui_state": "ui_state"},
+                                     changes_session=True),
+    "bridge.capture@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION},
+                                {"ui_state": "ui_state", "artifact": "viewport_artifact"},
+                                optional_outputs=frozenset({"ui_state"})),
+    "bridge.solid_geometry@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION},
+                                        {"ui_state": "ui_state", "artifact": "native_solid_report"},
+                                        optional_outputs=frozenset({"ui_state"})),
     "bridge.observe_outcome@1": Operation(Route.L1, {"dispatch_id": InputPort("dispatch_id")}, {}),
     "py27.probe@1": Operation(Route.L2, {}, {"runtime": "py27_runtime"}),
     "py27.point3d@1": Operation(Route.L2, {axis: InputPort("number") for axis in "xyz"}, {"point": "point3d"}),
@@ -59,7 +72,7 @@ class _Asset:
 
 class Workspace:
     def __init__(self, root: Path = DEFAULT_DIRECTORY, *, name="local", catalog: Path = DEFAULT_CATALOG,
-                 executors=()):
+                 executors=(), trace_buffer=None):
         self.root = Path(root).resolve()
         self.name = name
         self.catalog = Catalog(catalog)
@@ -76,6 +89,9 @@ class Workspace:
                                             if spec.route in self._executors})
         self._authority = CapabilityAuthority(self.operations)
         self._lock = RLock()
+        self._cache = OrderedDict()
+        self.traces = TraceBuffer() if trace_buffer is None else trace_buffer
+        self._circuits = {route: CircuitBreaker() for route in self._executors if route != Route.L0}
 
     @classmethod
     def demo(cls, root: Path = DEFAULT_DIRECTORY, *, catalog: Path = DEFAULT_CATALOG):
@@ -130,37 +146,123 @@ class Workspace:
                                 authority=self._authority, operations=self.operations,
                                 assets={ref: asset.binding for ref, asset in self._assets.items()})
 
-    def run(self, plan) -> dict:
-        with self._lock:
+    def _arguments(self, node, outputs, assets):
+        args = {}
+        for name, value in node.inputs.items():
+            port = self.operations[node.op].inputs[name]
+            ref = OUTPUT.fullmatch(value) if type(value) is str and (port.data or port.output_kind) else None
+            if ref:
+                upstream, field_name = ref.groups()
+                result = outputs[upstream][field_name]
+                args[name] = result[name] if port.output_kind else result
+            elif port.data:
+                path = assets[value]
+                args[name] = json.loads(path.read_bytes()) if port.kind == "mesh" else path
+            else:
+                args[name] = value
+        return args
+
+    def _dispatch(self, request):
+        executor = self._executors[request.route]
+        if request.route == Route.L0 or request.operation == "bridge.observe_outcome@1":
+            return executor.execute(request)
+        try:
+            return self._circuits[request.route].call(
+                lambda: executor.execute(request),
+                invalidate=getattr(executor, "invalidate_connection", None),
+                is_failure=lambda response: response.get("code") == "OUTCOME_UNKNOWN",
+                transport_errors=(OSError, Py27SandboxError),
+            )
+        except CircuitOpen:
+            return {"blocked": True, "code": "CIRCUIT_OPEN"}
+
+    def _compensate(self, changes, pending, *, uncertain=False):
+        events = []
+        retired = set()
+        for node, session in reversed(changes):
+            if session in retired:
+                state = "SESSION_ALREADY_RETIRED"
+            else:
+                try:
+                    state = self._executors[node.route].compensate_session(session)
+                    retired.add(session)
+                except Exception as exc:
+                    state = "FAILED"
+                    events.append({"node": node.id, "state": state, "error_type": type(exc).__name__})
+                    continue
+            events.append({"node": node.id, "state": state})
+        return {"cache_entries_discarded": len(pending), "compensations": events,
+                "state": "RECONCILE_REQUIRED" if uncertain or any(e["state"] == "FAILED" for e in events)
+                else "ROLLED_BACK"}
+
+    def run(self, plan, *, traceparent=None) -> dict:
+        trace = Trace(request_traceparent.get() if traceparent is None else traceparent)
+        try:
+            with self._lock, trace.span("mcp.request"):
+                return self._run(plan, trace)
+        finally:
+            self.traces.record(trace)
+
+    def _run(self, plan, trace):
+        with trace.span("camel.compile"):
             compiled = self.compile(plan)
-            receipt = compiled.receipt()
-            if compiled.elicitation:
-                return receipt
-            outputs = {}
+        receipt = compiled.receipt()
+        if compiled.elicitation:
+            return receipt
+
+        with trace.span("ledger.fence", generation=compiled.expected_generation):
+            assets = {}
             for node in compiled.nodes:
-                spec = self.operations[node.op]
-                args = {}
                 for name, value in node.inputs.items():
-                    port = spec.inputs[name]
-                    if not port.data:
-                        args[name] = value
-                    elif value.startswith("@"):
-                        upstream, field_name = value[1:].split(".")
-                        args[name] = outputs[upstream][field_name]
+                    port = self.operations[node.op].inputs[name]
+                    if port.data and not OUTPUT.fullmatch(value) and value not in assets:
+                        assets[value] = self.path_for(value, port.kind)
+        outputs, pending, changes = {}, {}, []
+        cache_hits = []
+        for node in compiled.nodes:
+            spec = self.operations[node.op]
+            cached = node.cacheable and (node.cache_key in pending or node.cache_key in self._cache)
+            try:
+                with trace.span("tier.dispatch", node=node.id, route=node.route.value, cache_hit=cached) as span:
+                    if cached:
+                        source = pending if node.cache_key in pending else self._cache
+                        response = deepcopy(source[node.cache_key])
+                        cache_hits.append(node.id)
                     else:
-                        path = self.path_for(value, port.kind)
-                        args[name] = json.loads(path.read_bytes()) if port.kind == "mesh" else path
-                dispatch = Dispatch(compiled.operation_id, compiled.expected_generation, node.id, node.route,
-                                    node.op, args, node.checks)
-                if spec.requires_crs:
-                    reference = SpatialReference(**plan["spatial_reference"])
-                    for point in args["mesh_ref"]["vertices"]:
-                        check_point(point, reference)
-                response = self._executors[node.route].execute(dispatch)
-                outputs[node.id] = response
-                if response.get("blocked"):
-                    return receipt | {"status": "blocked", "outputs": outputs, "blocked_node": node.id}
-            return receipt | {"status": "completed", "outputs": outputs}
+                        args = self._arguments(node, outputs, assets)
+                        if spec.requires_crs:
+                            for point in args["mesh_ref"]["vertices"]:
+                                check_point(point, compiled.spatial_reference)
+                        response = self._dispatch(Dispatch(compiled.operation_id, compiled.expected_generation, node.id,
+                                                           node.route, node.op, args, node.checks))
+                    if response.get("blocked"):
+                        span["status"] = {"code": 2}
+                with trace.span("l0.verify", node=node.id) as span:
+                    if response.get("blocked"):
+                        span["status"] = {"code": 2}
+                    elif spec.outputs.keys() - spec.optional_outputs - response.keys():
+                        raise ValueError(f"executor omitted a declared output of {node.id}")
+            except Exception as exc:
+                with trace.span("twin.commit", committed=False):
+                    exc.saga = self._compensate(changes, pending)
+                raise
+            outputs[node.id] = response
+            if response.get("blocked"):
+                with trace.span("twin.commit", committed=False):
+                    saga = self._compensate(changes, pending, uncertain=(
+                        response.get("state") == "OUTCOME_UNKNOWN" or response.get("code") == "RECONCILE_REQUIRED"))
+                return receipt | {"status": "blocked", "outputs": outputs, "blocked_node": node.id,
+                                  "cache_hits": cache_hits, "saga": saga}
+            if spec.changes_session:
+                changes.append((node, response["ui_state"]["session_id"]))
+            if node.cacheable and not cached:
+                pending[node.cache_key] = deepcopy(response)
+
+        with trace.span("twin.commit", committed=True):
+            self._cache.update(pending)
+            while len(self._cache) > 128:
+                self._cache.popitem(last=False)
+        return receipt | {"status": "completed", "outputs": outputs, "cache_hits": cache_hits}
 
 
 class _HeadlessExecutor:
@@ -229,5 +331,5 @@ class MineClient:
     def compile(self, plan: MinePlan):
         return self.workspace.compile(plan.as_dict()).receipt()
 
-    def run(self, plan: MinePlan):
-        return self.workspace.run(plan.as_dict())
+    def run(self, plan: MinePlan, *, traceparent=None):
+        return self.workspace.run(plan.as_dict(), traceparent=traceparent)

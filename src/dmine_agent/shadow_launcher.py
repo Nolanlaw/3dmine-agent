@@ -7,7 +7,7 @@ import re
 import shutil
 import stat
 import subprocess
-from tempfile import mkdtemp
+from tempfile import TemporaryDirectory, mkdtemp
 
 from .baseline import BASELINE, INSTALL, PROJECT, inventory, is_link, load_baseline, sha256
 from .cas import atomic_write
@@ -35,6 +35,20 @@ $rule = [Security.AccessControl.FileSystemAccessRule]::new($world, $rights, $inh
 $acl.AddAccessRule($rule)
 Set-Acl -LiteralPath $path -AclObject $acl
 """
+
+
+def installation_digest(source: Path, relative: str) -> str:
+    """Fingerprint opaque license material through a private, disposable copy."""
+    if relative.casefold() not in OPAQUE_LICENSES:
+        return sha256(source)
+    cache = PROJECT / ".shadow-runtime"
+    cache.mkdir(exist_ok=True)
+    if is_link(cache):
+        raise ValueError("opaque staging cache must be physical")
+    with TemporaryDirectory(prefix=".opaque-audit-", dir=cache) as folder:
+        target = Path(folder) / "opaque.bin"
+        shutil.copyfile(source, target)
+        return sha256(target)
 
 
 def _icacls(path: Path, *args) -> None:

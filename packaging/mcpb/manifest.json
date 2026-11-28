@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/mcpb/main/schemas/mcpb-manifest-v0.4.schema.json",
+  "manifest_version": "0.4",
+  "name": "3dmine-agent",
+  "version": "1.0.0",
+  "description": "Local 3DMine command discovery, mining audits and capability-bound plans.",
+  "author": {"name": "3DMine Agent contributors"},
+  "license": "Apache-2.0",
+  "tools_generated": true,
+  "server": {
+    "type": "python",
+    "entry_point": "launch.py",
+    "mcp_config": {
+      "command": "${user_config.python_executable}",
+      "args": ["-P", "-B", "-X", "utf8", "${__dirname}/launch.py", "--transport", "stdio", "--profile", "hybrid", "--assets", "${user_config.assets}", "--catalog", "${user_config.catalog}"]
+    }
+  },
+  "compatibility": {"platforms": ["win32"], "runtimes": {"python": ">=3.12"}},
+  "user_config": {
+    "python_executable": {"type": "file", "title": "Python executable", "description": "Python with the agent's runtime dependencies installed.", "required": true},
+    "assets": {"type": "directory", "title": "Registered local samples", "description": "Folder containing physical copies of local input assets.", "required": true},
+    "catalog": {"type": "file", "title": "Local FTS5 catalog", "description": "SQLite catalog created from a licensed installation.", "required": true}
+  }
+}

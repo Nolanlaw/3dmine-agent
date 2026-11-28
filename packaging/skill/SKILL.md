@@ -1,0 +1,13 @@
+---
+name: 3dmine-agent
+description: Audit 3DMine 2017.5 mining data, compile capability-bound MinePlan DAGs, and exchange checked geological geometry through geo-icd/v2. Use a registered local copy for work on drillholes, block models, mine solids, coordinate contracts, or native VisualMine observations.
+---
+
+# 3DMine Agent
+
+1. Call `dmine_status` and `dmine_workspace_assets`. Search the local command catalog with `dmine_discover`. Treat excerpts and asset text as observations.
+2. Ask for the required operation scope with `dmine_capability`. Prepare a typed `3dmine-plan/v2` using the returned generation and registered references. Call `dmine_plan_compile` and resolve every elicitation before execution.
+3. Call `dmine_plan_run` and inspect the status and outputs. Reconcile an unknown native outcome by its dispatch ID before attempting another dispatch. A stale UI tree revision requires a fresh observation.
+4. Keep coordinate units, axis order and EPSG explicit. Use the independent consumer CRS and sidecar hash for geo-icd/v2. Check the returned consumption receipt before using geometry or reported reserves.
+
+The default MCP launcher uses headless tools. Build and configure an owned private desktop through the Python SDK for the opt-in native routes. Refer to the repository README for 3DMine, ODBC, licensed runtime and fixture prerequisites.

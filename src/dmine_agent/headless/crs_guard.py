@@ -19,15 +19,18 @@ class SpatialReference:
 
     def __post_init__(self):
         epsg = self.horizontal_crs_epsg
-        if type(epsg) is not int or not (epsg == 4490 or 4513 <= epsg <= 4554):
-            raise ValueError("CGCS2000 EPSG 4490 or 4513–4554 required")
+        if type(epsg) is not int or not 4490 <= epsg <= 4554:
+            raise ValueError("CGCS2000 EPSG 4490–4554 required")
         expected = ("LON_LAT_Z_UP", "degree") if epsg == 4490 else ("E_N_Z_UP", "metre")
         if (self.axis_order, self.xy_unit) != expected or self.z_unit != "metre":
             raise ValueError("axis order or unit conflicts with the declared CGCS2000 CRS")
 
     @property
     def easting_prefix(self):
-        return self.horizontal_crs_epsg - 4488 if 4513 <= self.horizontal_crs_epsg <= 4533 else 0
+        epsg = self.horizontal_crs_epsg
+        if 4491 <= epsg <= 4501:
+            return epsg - 4478
+        return epsg - 4488 if 4513 <= epsg <= 4533 else 0
 
     def metadata(self) -> dict:
         crs = CRS.from_epsg(self.horizontal_crs_epsg)

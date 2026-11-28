@@ -12,11 +12,13 @@
         "src/dmine_agent/executors/private_desktop.py",
         "src/dmine_agent/executors/native_pipe_client.py",
         "src/dmine_agent/executors/native_workspace.py",
-        "src/dmine_agent/digital_twin.py"
+        "src/dmine_agent/digital_twin.py",
+        "src/dmine_agent/camel_ir.py",
+        "src/dmine_agent/sdk.py"
       ],
       "command": "cmd /d /c \"native\\Module_99_AgentBridge\\build.cmd && native\\DmineUiaProbe\\build.cmd && py -3.12 -m pytest -q tests/test_wave2_native.py\"",
       "timeoutSec": 240,
-      "incidentOrigin": "A private viewport initially showed only the axis widget, and UIA recorded root classes in place of BCG control classes."
+      "incidentOrigin": "Native tests cover captured pixels, BCG controls and durable artifact replay after connection loss. A replayed committed artifact can lack a live UI state."
     }
   ]
 }

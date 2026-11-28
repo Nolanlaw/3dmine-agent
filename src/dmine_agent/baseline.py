@@ -41,7 +41,7 @@ def is_link(path: Path) -> bool:
     )
 
 
-def inventory(root: Path) -> dict:
+def inventory(root: Path, *, opaque_digest=None) -> dict:
     if is_link(root) or not root.is_dir():
         raise ValueError("installation root must be a physical directory")
     entries = {}
@@ -55,15 +55,18 @@ def inventory(root: Path) -> dict:
                 entries[name] = ["dir"]
                 pending.append(path)
             elif path.is_file():
-                entries[name] = ["file", path.stat().st_size, sha256(path)]
+                digest = opaque_digest(path, name) if opaque_digest is not None else sha256(path)
+                entries[name] = ["file", path.stat().st_size, digest]
             else:
                 raise ValueError(f"unexpected installation entry: {name}")
     return entries
 
 
 def verify_install(root: Path = INSTALL, baseline: Path = BASELINE) -> dict:
+    from .shadow_launcher import installation_digest
+
     expected = load_baseline(baseline)
-    actual = inventory(root)
+    actual = inventory(root, opaque_digest=installation_digest)
     missing = sorted(expected.keys() - actual.keys())
     added = sorted(actual.keys() - expected.keys())
     changed = sorted(k for k in expected.keys() & actual.keys() if expected[k] != actual[k])

@@ -41,7 +41,7 @@ def object_schema(properties, required):
 SPATIAL_KEYS = {"horizontal_crs_epsg": INT, "axis_order": STR, "xy_unit": STR, "z_unit": STR}
 SPATIAL = object_schema(SPATIAL_KEYS, ["horizontal_crs_epsg"])
 NODE = object_schema({"id": STR, "op": STR, "route": STR, "inputs": OBJ, "checks": OBJ,
-                      "depends_on": array(STR)}, ["id", "op", "route"])
+                      "depends_on": array(STR)}, ["id", "op"])
 PLAN = object_schema({"schema": {"const": "3dmine-plan/v2"}, "operation_id": STR,
                       "expected_generation": INT, "capability_token": STR,
                       "spatial_reference": object_schema(SPATIAL_KEYS, list(SPATIAL_KEYS)),

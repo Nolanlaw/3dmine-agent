@@ -306,6 +306,19 @@ class NativePipeExecutor:
                 raise ValueError("session does not belong to this native executor")
             slot.stop()
 
+    def invalidate_connection(self):
+        with self.pool.lock:
+            self.pool._slot(self.workspace).stop()
+
+    def compensate_session(self, session_id):
+        """Fence an owned desktop without rewriting its durable operation history."""
+        with self.pool.lock:
+            slot = self.pool._slot(self.workspace)
+            if slot.session_id != session_id:
+                return "SESSION_ALREADY_RETIRED"
+            slot.stop()
+            return "SESSION_RETIRED"
+
 
 class UiaExecutor:
     route = Route.L3
@@ -315,6 +328,9 @@ class UiaExecutor:
         self.workspace = native.workspace
         if native.pool.probe is None:
             raise ValueError("UIA executor requires the workspace probe")
+
+    def invalidate_connection(self):
+        self.native.invalidate_connection()
 
     def execute(self, request: Dispatch):
         if request.route != self.route or request.operation != "uia.snapshot@1" or request.inputs:

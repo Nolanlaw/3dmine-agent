@@ -1,4 +1,4 @@
-"""Verify the installation, catalog and read-only L0 sample inputs."""
+"""Verify the local installation, read-only sample inputs and IQ/OQ/PQ evidence."""
 
 import argparse
 import json
@@ -9,10 +9,12 @@ PROJECT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT / "src"))
 
 from dmine_agent.baseline import BASELINE, INSTALL, load_baseline, sha256, verify_install
+from dmine_agent.cas import atomic_write
 from dmine_agent.catalog_fts import Catalog, EXPECTED
 from dmine_agent.headless.blk_parser import audit_native
 from dmine_agent.headless.mdb_drillhole import audit_mdb
 from dmine_agent.protocol_fsm import verify
+from dmine_agent.qa.qualification import QUALIFICATION, REPORT, qualify
 from dmine_agent.shadow_launcher import prepare_shadow
 from dmine_agent.surfaces import PROFILES, list_bytes
 
@@ -79,6 +81,8 @@ def main(argv=None):
     parser.add_argument("--sample-root", type=Path, default=PROJECT / ".wave1/demo")
     parser.add_argument("--samples", action="store_true", help="run the four copied demo files through L0")
     parser.add_argument("--prepare-shadow", action="store_true", help="build or verify the protected binary mirror")
+    parser.add_argument("--iq-oq-pq", action="store_true", help="qualify the installation and verify the 120-case report")
+    parser.add_argument("--bench-report", type=Path, default=REPORT)
     args = parser.parse_args(argv)
     report = {}
     profiles = {profile: {"count": len(tools), "list_bytes": list_bytes(profile)}
@@ -86,9 +90,9 @@ def main(argv=None):
     report["protocol"] = verify()
     report["profiles"] = profiles
     checks = {"catalog": lambda: catalog_check(args.catalog, args.cases)}
-    if args.samples:
+    if args.samples or args.iq_oq_pq:
         checks["samples"] = lambda: audit_samples(args.sample_root, args.baseline)
-    if args.prepare_shadow:
+    if args.prepare_shadow or args.iq_oq_pq:
         checks["shadow"] = lambda: prepare_shadow(args.install, args.baseline) | {"ok": True}
     checks["installation"] = lambda: verify_install(args.install, args.baseline)
     for name, check in checks.items():
@@ -96,8 +100,20 @@ def main(argv=None):
             report[name] = check()
         except (OSError, ValueError, KeyError) as exc:
             report[name] = {"ok": False, "error": str(exc)}
-    valid_surface = profiles["compact"]["count"] == 15 and profiles["hybrid"]["count"] == 22 and profiles["hybrid"]["list_bytes"] < 22000
+    if args.iq_oq_pq:
+        try:
+            report["qualification"] = qualify(report["installation"], report["shadow"], report["samples"],
+                                              report["catalog"] | {"path": args.catalog},
+                                              baseline=args.baseline, report_path=args.bench_report)
+        except (OSError, ValueError, KeyError) as exc:
+            report["qualification"] = {"ok": False, "error": str(exc)}
+        atomic_write(QUALIFICATION, (json.dumps(report["qualification"], ensure_ascii=False,
+                                               sort_keys=True, indent=2) + "\n").encode("utf-8"))
+    valid_surface = (profiles["compact"]["count"] == 15 and profiles["hybrid"]["count"] == 22
+                     and profiles["code_mode"]["count"] == 4 and profiles["hybrid"]["list_bytes"] < 22000)
     report["ok"] = valid_surface and all(report[name]["ok"] for name in checks)
+    if args.iq_oq_pq:
+        report["ok"] &= report["qualification"]["ok"]
     print(json.dumps(report, sort_keys=True))
     return 0 if report["ok"] else 1
 
