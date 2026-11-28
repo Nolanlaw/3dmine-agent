@@ -1,6 +1,6 @@
 """Durable dispatch, single writer and reconciliation from an atomic pointer."""
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass
 import json
 import os
@@ -70,6 +70,9 @@ class OperationLedger:
         self.path = root / "ledger.sqlite"
         self.publisher = WorkspaceGenerationPublisher(root)
         self.store = ContentStore(root / "cas")
+        with closing(sqlite3.connect(self.path, timeout=20)) as db:
+            if db.execute("PRAGMA journal_mode=WAL").fetchone()[0] != "wal":
+                raise OSError("operation ledger requires SQLite WAL mode")
         with self._transaction() as db:
             db.execute("""CREATE TABLE IF NOT EXISTS operations (
                 operation_id TEXT PRIMARY KEY, expected INTEGER NOT NULL,
@@ -81,6 +84,8 @@ class OperationLedger:
             db.execute("""CREATE TABLE IF NOT EXISTS events (
                 sequence INTEGER PRIMARY KEY, operation_id TEXT NOT NULL,
                 state TEXT NOT NULL)""")
+            db.execute("""CREATE TABLE IF NOT EXISTS native_receipts (
+                operation_id TEXT PRIMARY KEY, digest TEXT NOT NULL)""")
 
     @contextmanager
     def _transaction(self):
@@ -110,6 +115,10 @@ class OperationLedger:
         db.execute("INSERT INTO events (operation_id,state) VALUES (?,?)", (operation_id, state))
 
     def begin(self, operation_id: str, expected: int, data: bytes) -> dict:
+        return self.reserve(operation_id, expected, data)[0]
+
+    def reserve(self, operation_id: str, expected: int, data: bytes) -> tuple[dict, bool]:
+        """Return whether this caller inserted the durable dispatch reservation."""
         if not operation_id or type(expected) is not int or expected < 0:
             raise ValueError("operation ID and nonnegative expected generation required")
         digest = self.store.put(data)
@@ -126,14 +135,48 @@ class OperationLedger:
                     raise WriteConflict("another operation requires completion or reconciliation") from exc
                 db.execute("INSERT INTO events (operation_id,state) VALUES (?,'DISPATCHING')",
                            (operation_id,))
-                return self._row(db, operation_id)
+                return self._row(db, operation_id), True
             if (expected, digest) != (existing["expected"], existing["digest"]):
                 raise WriteConflict("operation ID already has different immutable inputs")
-            return existing
+            return existing, False
 
     def status(self, operation_id: str) -> dict:
         with self._transaction() as db:
             return self._row(db, operation_id)
+
+    def pending(self) -> dict | None:
+        with self._transaction() as db:
+            row = db.execute("SELECT * FROM operations WHERE state IN ('DISPATCHING','OUTCOME_UNKNOWN')").fetchone()
+            return dict(row) if row is not None else None
+
+    def record_native_receipt(self, operation_id: str, data: bytes) -> None:
+        """Persist independently checked output before advancing the generation."""
+        digest = self.store.put(data)
+        with self._transaction() as db:
+            row = self._row(db, operation_id)
+            if row["state"] not in {"DISPATCHING", "OUTCOME_UNKNOWN"}:
+                raise WriteConflict("native operation is already closed")
+            db.execute("INSERT INTO native_receipts VALUES (?,?)", (operation_id, digest))
+
+    def native_receipt(self, operation_id: str) -> bytes | None:
+        with self._transaction() as db:
+            row = db.execute("SELECT digest FROM native_receipts WHERE operation_id = ?", (operation_id,)).fetchone()
+        return self.store.get(row["digest"]) if row is not None else None
+
+    def publish_native(self, operation_id: str) -> None:
+        with self._transaction() as db:
+            row = self._row(db, operation_id)
+            if row["state"] not in {"DISPATCHING", "OUTCOME_UNKNOWN"}:
+                raise WriteConflict("native operation is already closed")
+            receipt = db.execute("SELECT digest FROM native_receipts WHERE operation_id = ?", (operation_id,)).fetchone()
+            if receipt is None:
+                raise WriteConflict("native operation requires durable outcome evidence")
+            self.store.get(receipt["digest"])
+            self.store.get(row["digest"])
+            current = self.publisher.current()
+            if current != Generation(row["expected"] + 1, operation_id, row["digest"]):
+                self.publisher.publish(row["expected"], operation_id, row["digest"])
+            self._change(db, operation_id, "COMMITTED")
 
     def apply(self, operation_id: str) -> Generation:
         with self._transaction() as db:

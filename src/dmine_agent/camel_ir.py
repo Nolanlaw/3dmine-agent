@@ -146,6 +146,11 @@ def _scalar(kind, value):
         return _scalar("number", value) and value > 0
     if kind == "boolean":
         return type(value) is bool
+    if kind == "revision":
+        return type(value) is int and 0 < value <= 2**53 - 1
+    if kind == "dispatch_id":
+        return isinstance(value, str) and len(value) <= 193 and "/" in value and all(
+            _identifier(part) for part in value.split("/", 1))
     if kind == "field":
         return isinstance(value, str) and bool(re.fullmatch(r"[\w]{1,64}", value))
     raise ValueError(f"unknown control port type {kind}")

@@ -1,10 +1,11 @@
-"""Local Python entry point for registering data, compiling and running L0 plans."""
+"""Local Python entry point for registered data and capability-bound plans."""
 
 from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
 import re
 from threading import RLock
+from types import MappingProxyType
 
 from .baseline import PROJECT, is_link, sha256
 from .camel_ir import CapabilityAuthority, DataBinding, InputPort, Operation, compile_plan
@@ -27,13 +28,27 @@ OPERATIONS = {
     "native.header@1": Operation(Route.L0, {"file_ref": InputPort("native", data=True)}, {"header": "native_header"}),
     "mesh.volume@1": Operation(Route.L0, {"mesh_ref": InputPort("mesh", data=True)}, {"volume_m3": "number"},
                               requires_crs=True),
+    "bridge.inspect@1": Operation(Route.L1, {}, {"ui_state": "ui_state"}),
+    "bridge.open@1": Operation(Route.L1, {"file_ref": InputPort("drawing", data=True),
+                                         "ui_tree_revision": InputPort("revision")}, {"ui_state": "ui_state"}),
+    "bridge.zoom_back@1": Operation(Route.L1, {"ui_tree_revision": InputPort("revision")}, {"ui_state": "ui_state"}),
+    "bridge.fit_world@1": Operation(Route.L1, {"ui_tree_revision": InputPort("revision")}, {"ui_state": "ui_state"}),
+    "bridge.capture@1": Operation(Route.L1, {"ui_tree_revision": InputPort("revision")},
+                                {"ui_state": "ui_state", "artifact": "viewport_artifact"}),
+    "bridge.solid_geometry@1": Operation(Route.L1, {"ui_tree_revision": InputPort("revision")},
+                                        {"ui_state": "ui_state", "artifact": "native_solid_report"}),
+    "bridge.observe_outcome@1": Operation(Route.L1, {"dispatch_id": InputPort("dispatch_id")}, {}),
+    "py27.probe@1": Operation(Route.L2, {}, {"runtime": "py27_runtime"}),
+    "py27.point3d@1": Operation(Route.L2, {axis: InputPort("number") for axis in "xyz"}, {"point": "point3d"}),
+    "uia.snapshot@1": Operation(Route.L3, {}, {"ui_state": "ui_state", "tree": "ui_tree"}),
 }
 
 DEFAULT_DIRECTORY = PROJECT / ".wave1/demo"
 DEFAULT_CATALOG = PROJECT / ".wave1/catalog.sqlite"
 ASSET_NAME = re.compile(r"[\w.-]{1,150}")
 SUFFIXES = {"mdb": {".mdb"}, "native": {".blk", ".3dm", ".3ds"},
-            "mesh": {".json"}, "block_text": {".txt", ".csv", ".tsv"}, "dxf": {".dxf"}}
+            "mesh": {".json"}, "block_text": {".txt", ".csv", ".tsv"}, "dxf": {".dxf"},
+            "drawing": {".3dm", ".3ds", ".dxf"}}
 
 
 @dataclass(frozen=True)
@@ -43,13 +58,23 @@ class _Asset:
 
 
 class Workspace:
-    def __init__(self, root: Path = DEFAULT_DIRECTORY, *, name="local", catalog: Path = DEFAULT_CATALOG):
+    def __init__(self, root: Path = DEFAULT_DIRECTORY, *, name="local", catalog: Path = DEFAULT_CATALOG,
+                 executors=()):
         self.root = Path(root).resolve()
         self.name = name
         self.catalog = Catalog(catalog)
         self._generation = 0
         self._assets = {}
-        self._authority = CapabilityAuthority(OPERATIONS)
+        self._executors = {Route.L0: _HeadlessExecutor()}
+        for executor in executors:
+            if executor.route in self._executors or not isinstance(executor.route, Route):
+                raise ValueError("workspace routes require one executor per route")
+            if getattr(executor, "workspace", self.name) != self.name:
+                raise ValueError("executor belongs to a different workspace")
+            self._executors[executor.route] = executor
+        self.operations = MappingProxyType({name: spec for name, spec in OPERATIONS.items()
+                                            if spec.route in self._executors})
+        self._authority = CapabilityAuthority(self.operations)
         self._lock = RLock()
 
     @classmethod
@@ -72,7 +97,7 @@ class Workspace:
         path = self.root / relative_name
         if path.suffix.lower() not in SUFFIXES.get(kind, set()) or is_link(path) or not path.is_file():
             raise ValueError("asset is not a physical workspace file of the declared type")
-        key = f"work://copy/{relative_name}"
+        key = f"work://{'drawing' if kind == 'drawing' else 'copy'}/{relative_name}"
         asset = _Asset(path, DataBinding(kind, sha256(path)))
         with self._lock:
             if self._assets.get(key) != asset:
@@ -96,12 +121,13 @@ class Workspace:
 
     def capability(self, scopes=None, *, ttl=300):
         with self._lock:
-            return self._authority.issue(self.name, self.generation, OPERATIONS if scopes is None else scopes, ttl=ttl)
+            return self._authority.issue(self.name, self.generation, self.operations if scopes is None else scopes,
+                                         ttl=ttl)
 
     def compile(self, plan):
         with self._lock:
             return compile_plan(plan, workspace=self.name, generation=self.generation,
-                                authority=self._authority, operations=OPERATIONS,
+                                authority=self._authority, operations=self.operations,
                                 assets={ref: asset.binding for ref, asset in self._assets.items()})
 
     def run(self, plan) -> dict:
@@ -111,9 +137,8 @@ class Workspace:
             if compiled.elicitation:
                 return receipt
             outputs = {}
-            executor = _HeadlessExecutor()
             for node in compiled.nodes:
-                spec = OPERATIONS[node.op]
+                spec = self.operations[node.op]
                 args = {}
                 for name, value in node.inputs.items():
                     port = spec.inputs[name]
@@ -131,7 +156,7 @@ class Workspace:
                     reference = SpatialReference(**plan["spatial_reference"])
                     for point in args["mesh_ref"]["vertices"]:
                         check_point(point, reference)
-                response = executor.execute(dispatch)
+                response = self._executors[node.route].execute(dispatch)
                 outputs[node.id] = response
                 if response.get("blocked"):
                     return receipt | {"status": "blocked", "outputs": outputs, "blocked_node": node.id}

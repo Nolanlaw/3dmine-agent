@@ -112,8 +112,9 @@ def tool(name, description, properties, required, handler):
 
 
 def _status(workspace):
-    return {"workspace": workspace.name, "generation": workspace.generation, "tier": "L0_HEADLESS",
-            "operations": list(OPERATIONS)}
+    operations = workspace.operations
+    return {"workspace": workspace.name, "generation": workspace.generation,
+            "tier": max(spec.route for spec in operations.values()).value, "operations": list(operations)}
 
 
 def _capability(workspace, scopes=None, ttl=300):
@@ -152,7 +153,7 @@ def _composite(_, intervals, length):
 REF = STR | {"minLength": 1, "maxLength": 240}
 STANDARD = {"enum": ["GB/T 17766-2020", "JORC 2012"]}
 COMPACT = (
-    tool("status", "Inspect the workspace generation and supported L0 operations.", {}, [], _status),
+    tool("status", "Inspect the workspace generation and supported operations.", {}, [], _status),
     tool("discover", "Rank local commands, aliases, Python classes and manual pages with FTS5.", {
         "query": STR | {"minLength": 1, "maxLength": 250}, "limit": bounded(1, 50),
         "kind": {"enum": ["command", "xml_comment", "alias", "pyd_class", "python_enum", "help"]},
@@ -163,12 +164,12 @@ COMPACT = (
          ["kind", "key"], lambda w, **kw: w.catalog.document(**kw)),
     tool("workspace_assets", "List registered read-only workspace assets and fingerprints.", {}, [],
          lambda w: {"assets": w.assets()}),
-    tool("capability", "Issue a short-lived capability for registered L0 operations.", {
+    tool("capability", "Issue a short-lived capability for available operations.", {
         "scopes": array({"enum": list(OPERATIONS)}, minimum=1, maximum=len(OPERATIONS)), "ttl": bounded(1, 3600),
     }, [], _capability),
     tool("plan_compile", "Validate a 3dmine-plan/v2 DAG and report missing parameters.", {"plan": PLAN}, ["plan"],
          lambda w, plan: w.compile(plan).receipt()),
-    tool("plan_run", "Compile and run a capability-bound read-only DAG.", {"plan": PLAN}, ["plan"],
+    tool("plan_run", "Compile and run a capability-bound DAG.", {"plan": PLAN}, ["plan"],
          lambda w, plan: w.run(plan)),
     tool("mdb_audit", "Read a registered Access asset and audit traces and From-To intervals.", {
         "ref": REF, "grade_field": STR, "length": NUM | {"exclusiveMinimum": 0},

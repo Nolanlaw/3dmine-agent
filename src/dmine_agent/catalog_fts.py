@@ -91,7 +91,7 @@ def xml_annotations(element, names=()):
         yield from xml_annotations(child, names)
 
 
-def catalog_rows(install: Path, help_root: Path):
+def cui_rows(install: Path):
     live, comments, annotations, aliases = (defaultdict(set) for _ in range(4))
     cui = install / "common/cui/3dmine_profile_chinese"
     for profile in PROFILES:
@@ -121,6 +121,10 @@ def catalog_rows(install: Path, help_root: Path):
     for (name, cmd), profiles in sorted(aliases.items()):
         yield (f"{name}:{cmd}", "alias", name,
                f"{cmd}\n" + "\n".join(sorted(annotations[cmd])), "\n".join(sorted(profiles)))
+
+
+def catalog_rows(install: Path, help_root: Path):
+    yield from cui_rows(install)
     binary = install / "bin/nt_x64/mine.pyd"
     data = binary.read_bytes()
     # Boost.Python holder types corroborated by NUL-delimited exposed names.
