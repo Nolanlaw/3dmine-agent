@@ -1,0 +1,25 @@
+name: Feature Request
+description: Propose a new mining workflow recipe, L0 audit check, or cross-app interchange adapter
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Engineering Workflow / Problem Statement
+      description: Describe the 3DMine professional workflow or audit gap you want to automate.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution & Verification Criteria
+      description: Which tier (L0/L1/L2/L3) fits best, and how should independent reopen / math verification confirm correctness?
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety & Compliance Acknowledgment
+      options:
+        - label: This request preserves read-only vendor isolation and human professional sign-off boundaries (GB/T 17766, GB 6722).
+          required: true

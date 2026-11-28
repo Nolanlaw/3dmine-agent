@@ -1,0 +1,44 @@
+name: Bug Report
+description: Report a bug in 3DMine Agent (L0 audit, L1/L2/L3 native bridge, MCP/CLI/SDK, or geo-icd/v2)
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Layer / Component
+      options:
+        - "Tier L0 — Headless Audit / Geostatistics / Mesh Firewall"
+        - "Tier L1 — Module_99_AgentBridge (C++ Named Pipe / VC10)"
+        - "Tier L2 — Isolated Python 2.7 / mine.pyd Sandbox"
+        - "Tier L3 — Private Desktop & DmineUiaProbe (UIA/MSAA)"
+        - "Control Plane — CaMeL IR / Ledger / Digital Twin / Blasting Gate"
+        - "Interchange — geo-icd/v2 (Surpac / MapGIS / ArcGIS / Corel / WPS)"
+        - "Packaging / MCP / CLI / SDK"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Bug Description
+      description: Concise summary of what went wrong vs. expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction (Synthetic Data Only)
+      description: Do NOT paste proprietary mine data, license files, or raw capability tokens.
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      placeholder: |
+        - OS: Windows 11 x64
+        - Python: 3.12.x
+        - 3DMine Agent version: 1.2.0
+        - 3DMine version (if native): 2017.5
+        - Doctor IQ/OQ/PQ status:
+    validations:
+      required: true
