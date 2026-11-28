@@ -19,7 +19,7 @@ enum Action : uint32_t { Inspect = 1, Probe = 2, Open = 3, ZoomBack = 4,
                          FitWorld = 9, SolidGeometry = 10, TopicCommand = 11,
                          TopicGeometry = 12, BlockReport = 13, SaveTopicStrings = 14,
                          RunCommand = 15, SaveActive = 16, Inventory = 17,
-                         DirectReserves = 18, ReserveCells = 19 };
+                         DirectReserves = 18, ReserveCells = 19, RunDraftCommand = 20 };
 enum Status : uint32_t { Ok, Invalid, Busy, Stale, Modal, Unsupported, Failed, Unknown, PolicyRestricted };
 struct CommandEntry { const char* key; const char* command; bool restricted; };
 constexpr CommandEntry command_entries[] = {
@@ -57,6 +57,7 @@ HWND frame;
 Dialog modal_windows[32];
 unsigned int modal_count;
 bool modal_overflow;
+bool draft_dispatch;
 HWND test_modal;
 uint64_t revision = 1;
 wchar_t work_path[MAX_PATH], frame_title[256];
@@ -131,6 +132,7 @@ void snapshot(Reply& reply, Status status) {
     reply.ui_thread = load_thread;
     reply.flags = modal_count || modal_overflow ? 1u : 0u;
     if (block_report_symbol) reply.flags |= 2u;
+    if (draft_dispatch) reply.flags |= 4u;
     if (modal_count) StringCchCopyW(reply.title, ARRAYSIZE(reply.title), modal_windows[modal_count - 1].title);
     else StringCchCopyW(reply.title, ARRAYSIZE(reply.title), frame_title);
     ReleaseSRWLockShared(&state);
@@ -693,6 +695,15 @@ Status execute(Job* job, uint32_t& flags) {
         if (entry->restricted) return PolicyRestricted;
         vendor_text = entry->command;
     }
+    if (request.action == RunDraftCommand) {
+        // The sign-off draft gate only admits the policy-restricted blasting
+        // CAD set. Non-blasting commands keep their regular RunCommand path,
+        // and every restricted entry still refuses the default action.
+        const auto* entry = lookup_command(request.argument);
+        if (!entry) return Invalid;
+        if (!entry->restricted) return PolicyRestricted;
+        vendor_text = entry->command;
+    }
     if (request.action == Open || request.action == Capture || request.action == SolidGeometry ||
         request.action == TopicGeometry || request.action == BlockReport || request.action == SaveTopicStrings ||
         request.action == Inventory || request.action == SaveActive || request.action == DirectReserves ||
@@ -725,12 +736,21 @@ Status execute(Job* job, uint32_t& flags) {
         request.action != ShortZoom && request.action != TestModal && request.action != FitWorld &&
         request.action != SolidGeometry && request.action != TopicCommand &&
         request.action != TopicGeometry && request.action != BlockReport && request.action != SaveTopicStrings &&
-        request.action != RunCommand && request.action != Inventory && request.action != SaveActive &&
+        request.action != RunCommand && request.action != RunDraftCommand &&
+        request.action != Inventory && request.action != SaveActive &&
         request.action != DirectReserves && request.action != ReserveCells) return Unsupported;
     AcquireSRWLockExclusive(&state);
     ++revision;
     ReleaseSRWLockExclusive(&state);
     active_job = job;
+    if (request.action == RunDraftCommand) {
+        // The draft bit rides every snapshot taken during the vendor dispatch,
+        // including modal completions raised by the CBT hook, so the Python
+        // receipt layer can verify the native side acknowledged draft mode.
+        AcquireSRWLockExclusive(&state);
+        draft_dispatch = true;
+        ReleaseSRWLockExclusive(&state);
+    }
     Status status = Ok;
     if (request.action == TestModal) {
         MessageBoxW(frame, L"Private-desktop bridge verification", L"DMine bridge modal test", MB_OK);
@@ -767,11 +787,17 @@ Status execute(Job* job, uint32_t& flags) {
         if (request.action == Open) {
             open_file(&legacy, get_database());
             destroy_string(&legacy);
-        } else if (request.action == ZoomBack || request.action == TopicCommand || request.action == RunCommand) {
+        } else if (request.action == ZoomBack || request.action == TopicCommand ||
+                   request.action == RunCommand || request.action == RunDraftCommand) {
             command(&legacy);
         } else {
             short_command(&legacy);
         }
+    }
+    if (request.action == RunDraftCommand) {
+        AcquireSRWLockExclusive(&state);
+        draft_dispatch = false;
+        ReleaseSRWLockExclusive(&state);
     }
     active_job = nullptr;
     return status;

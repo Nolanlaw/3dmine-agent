@@ -74,6 +74,22 @@ otlp = client.workspace.traces.export()
 四条工作流均重新生成文件，并在新启动的私有桌面进程重开。
 运行 `.venv\Scripts\python.exe scripts/run_wave5_modeling.py` 可复现示例，回执位于 `.wave5/`。
 
+### 爆破 CAD 草稿与人工注册工程师签发门控
+
+37 条爆破设计命令（`AppServerM10Ext::*` 中深孔布孔/装药/报告与 `AppServerM18::*`
+露天台阶爆破设计）在所有默认调用中保持 `POLICY_RESTRICTED_DISCOVERY_ONLY` 拦截。
+只有同时具备 `native.blasting_cad@1` 能力并显式传入
+`draft_for_human_signoff=True`，原生桥才会在私有桌面的 VisualMine 中真实派发
+这些命令；每条回执强制写入不可伪造的签发状态印章
+`DRAFT_PENDING_LICENSED_ENGINEER_SIGN_OFF`（`auto_field_execution_authorized` 恒为
+`false`，标准依据 GB 6722，AI 职责限定为 CAD 草绘与参数计算），未获持证爆破
+工程师审阅签字前不得下发现场。`workflow.blasting_cad@1` 驱动两份官方示范
+（`08_地下采矿/06_中深孔设计` 地下中深孔与 `07_露天采矿/14_露天台阶爆破设计`
+露天台阶爆破），经 `ui.observe@1`/`ui.act@1` 记录弹窗证据、导出全新 CAD 与
+300-DPI 视口图，并由新 VisualMine 进程重开验证坐标漂移恰为 `0.0 m`。运行
+`.venv\Scripts\python.exe scripts/run_wave5b_blasting_cad.py`，完整回执位于
+`.wave5/wave5b-blasting-report.json`。
+
 ## 工程能力与实测
 
 - **目录与 L0**　目录收录 753 个实时命令、27 个仅注释标识、37 个别名绑定、
@@ -87,8 +103,9 @@ otlp = client.workspace.traces.export()
 - **境界优化**　新建 `.3dm` 的 10 个曲面在独立进程中重开，网格指纹全部一致。最优境界坑底
   60 m，最大面片倾角 82.35°，曲面面积 520,697.63 m²。L0 地表净挖方 35,609,299.94 m³，
   与原生报告相差 0.4465%。[专题回执](docs/DMINE_BENCH_V1.md#separate-native-workflow-receipts--原生专题回执)
-- **命令策略**　所有已登记命令仍可检索。受限命令在台账和派发拒绝回执中标为
-  `POLICY_RESTRICTED_DISCOVERY_ONLY`。
+- **命令策略**　所有已登记命令仍可检索。37 条爆破命令在台账和派发拒绝回执中标为
+  `POLICY_RESTRICTED_DISCOVERY_ONLY`，并标注为受人工签发草稿门控（默认拦截、
+  仅显式授权可执行）。
 - **Digital Twin**　按稳定实体 ID 对比代际快照，输出体积、品位、包围盒和模态
   变化。原生视口按 300 DPI 导出，差异回执含 MSE、PSNR、SSIM 和像素包围盒。
 - **geo-icd/v2**　支持 Surpac ASCII STR/DTM 与块表、MapGIS 明码、ArcGIS
@@ -96,8 +113,8 @@ otlp = client.workspace.traces.export()
   属性完整保留，往返坐标漂移为 0 m。 [交换规范](docs/GEO_ICD_V2.md)
 - **可观测性**　全流程六类 Span，支持 W3C TraceContext 与 OTLP JSON。真实管道
   与 Py2.7 故障可触发熔断、单探测半开和恢复。
-- **评测与资质确认**　3DMineBench 共 131 题，按轨道计算 Wilson 95% 区间。
-  IQ/OQ/PQ 核对安装指纹、回执、原生矿体体积和块体守恒。
+- **评测与资质确认**　3DMineBench 共 134 题，按轨道计算 Wilson 95% 区间。
+  IQ/OQ/PQ 核对安装指纹、回执、原生矿体体积和块体守恒，并复核爆破签发回执。
   [实测报告与复现](docs/DMINE_BENCH_V1.md)
 
 交换验收覆盖规范中列出的文件剖面，接收端桌面应用的现场导入行为需要独立核对。

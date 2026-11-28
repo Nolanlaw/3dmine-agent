@@ -28,5 +28,13 @@ and private desktop. In the SDK use `with Workspace.native() as workspace`.
   `workflow.tunnel_solid@1` or `workflow.pit_bench_road@1` in a native plan.
   Provide the registered drawing as `file_ref` and inspect the artifact
   hashes, independent process IDs and L0 measurements in its receipt.
+- The 37 blasting CAD commands stay `POLICY_RESTRICTED_DISCOVERY_ONLY` by
+  default. Use `native.blasting_cad@1` with `draft_for_human_signoff: true` and
+  the matching capability scope to draft real CAD geometry, layouts and
+  parameter reports. Every receipt carries the
+  `DRAFT_PENDING_LICENSED_ENGINEER_SIGN_OFF` stamp; a draft is never field
+  authorization. `workflow.blasting_cad@1` reproduces the two official demos
+  (underground mid-deep holes, open-pit bench blasting) with dialog evidence,
+  fresh CAD/300-DPI exports and an independent 0.0 m reopen check.
 
 See the README for the licensed runtime, Access ODBC and fixture prerequisites.

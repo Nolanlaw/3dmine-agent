@@ -1,7 +1,8 @@
 # 3DMineBench v1.2 | 实机评测
 
-The suite contains 131 scored assertions across protocol/safety,
-mining engineering, adversarial/recovery, Wave 4 and Wave 5 modeling. The runner
+The suite contains 134 scored assertions across protocol/safety,
+mining engineering, adversarial/recovery, Wave 4, Wave 5 modeling and the
+Wave 5B blasting CAD sign-off gate. The runner
 uses the project's catalog and ledger, the frozen demonstration copies, a
 licensed private VisualMine desktop, the Py2.7 vendor module and the live
 UIA/MSAA probe. Shared results within a track carry evidence from the same
@@ -10,12 +11,35 @@ and block count of its 18,249-cell ore selection. Wave 4 adds live protocol
 receipts for command policy, Py2.7 procedures, active entities and a fenced
 modal write. The later topic cases run the dated scheduler and pit shell export
 through fresh native processes and record their receipts with the benchmark.
+The Wave 5B track verifies the two-level sign-off gate: all 37 blasting CAD
+commands keep their default policy refusal, while the explicit draft mode
+dispatches them and stamps every receipt as pending licensed-engineer review.
 
 题库覆盖协议与安全、矿业工程、对抗与恢复、Wave 4 原生操作及 Wave 5 建模。真机轨道通过同一私有会话
 复用几何、视觉和块体测量。故障恢复用例退休并重建本次拥有的会话，再验证
 新进程的管道、修订号与无障碍树。每题记录实际执行面、读出和用时。
 
-## Historical Wave 4 measured result | Wave 4 实测汇总
+## Measured Wave 5 v1.2.0 result | Wave 5 v1.2.0 实测汇总
+
+| Track / 赛道 | Passed / 总题数 | Pass rate | Wilson 95% CI | Case time / 题目用时 |
+| --- | ---: | ---: | ---: | ---: |
+| Protocol and safety / 协议与安全 | 30 / 30 | 100.00% | 88.6487%–100.0000% | 0.156 s |
+| Mining engineering / 矿业工程 | 60 / 60 | 100.00% | 93.9828%–100.0000% | 19.953 s |
+| Adversarial and recovery / 对抗与恢复 | 30 / 30 | 100.00% | 88.6487%–100.0000% | 12.875 s |
+| Wave 4 native operations / 原生操作 | 7 / 7 | 100.00% | 64.5670%–100.0000% | 102.078 s |
+| Wave 5 modeling / 建模与出图 | 4 / 4 | 100.00% | 51.0109%–100.0000% | 0.078 s |
+| Wave 5B blasting CAD gate / 爆破受签发门控 | 3 / 3 | 100.00% | 43.8503%–100.0000% | 0.079 s |
+| Overall / 合计 | 134 / 134 | 100.00% | 97.2131%–100.0000% | 135.219 s |
+
+Full measured elapsed time, including setup and shutdown, was **135.265 s**.
+The measured environment SHA-256 was
+`87b739cadcd7e09e7f1a9325af91fb8fcc32c14841a19a9c69f33fe2995ef9f7`, and the
+report SHA-256 was
+`f6598b25243f91fb567dd8973d19b049b5c18c6df70e384a58466068026b1209`.
+The linked IQ/OQ/PQ seal SHA-256 was
+`1698bc6de163f31d50e6bf7bd014c5d53de185bdf3aba1e77af71eb0b8eb9f90`.
+
+## Historical Wave 4 measured result | Wave 4 历史实测汇总
 
 | Track / 赛道 | Passed / 总题数 | Pass rate | Wilson 95% CI | Case time / 题目用时 |
 | --- | ---: | ---: | ---: | ---: |
@@ -48,6 +72,7 @@ SSIM 0.992740. The case receipts record failures as well as passes.
 scripts\Install.cmd --samples
 py -3.12 scripts/stage_wave2_topics.py
 py -3.12 scripts/run_wave5_modeling.py
+py -3.12 scripts/run_wave5b_blasting_cad.py
 py -3.12 benchmarks/run_dmine_bench.py
 scripts\Doctor.cmd --samples --prepare-shadow --iq-oq-pq
 ```
@@ -65,6 +90,19 @@ original and working input hashes, the new file hashes and the private desktop
 process IDs for generation and readback. The four M-series cases read those
 receipts, compare the approved metrics, and verify the archived file bytes.
 The modeling process runs separately from the 180-second benchmark.
+
+The Wave 5B runner produces `.wave5/wave5b-blasting-report.json`. Its
+three B-series cases verify the two-level sign-off gate: the registry, ledger
+and frozen bridge allowlist all keep exactly 37 blasting CAD commands
+(`AppServerM10Ext::*` and `AppServerM18::*`) refused by default and annotated
+`SIGNOFF_DRAFT_GATED`, the default bridge action still answers
+`POLICY_RESTRICTED_DISCOVERY_ONLY`, and the draft action itself refuses any
+non-blasting command. The two demo cases read the sealed receipts from the
+underground mid-deep-hole and open-pit bench drafts: every dispatched command
+carries the `DRAFT_PENDING_LICENSED_ENGINEER_SIGN_OFF` stamp with observed
+dialog evidence, the exports reopen in a fresh VisualMine process with exact
+`0.0 m` coordinate drift, and all artifact SHA-256 fingerprints match. The
+blasting process runs separately from the 180-second benchmark, like modeling.
 
 The tunnel fixture uses the first surveyed straight span from the official
 centreline. The bench fixture uses the official XY boundary at a flat 150 m

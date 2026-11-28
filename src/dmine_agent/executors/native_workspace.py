@@ -14,8 +14,8 @@ from time import monotonic, sleep
 from uuid import uuid4
 
 from ..baseline import LEGACY_SHADOW_CACHE, PROJECT, PY27_HOME, SHADOW_CACHE, is_link, sha256
-from ..camel_ir import MODELING_INPUTS, valid_ui_action
-from ..command_registry import CommandRegistry, RESTRICTED
+from ..camel_ir import BLASTING_CAD, MODELING_INPUTS, valid_ui_action
+from ..command_registry import CommandRegistry, ENGINEERING_SIGNOFF, RESTRICTED
 from ..digital_twin import DigitalTwin, UiConflict
 from ..ledger import OperationLedger, WriteConflict, file_lock
 from .native_pipe_client import Action, NativePipeClient, Status
@@ -29,6 +29,7 @@ _NATIVE_ACTIONS = {
     "bridge.command@1": Action.RUN_COMMAND, "bridge.export@1": Action.SAVE_ACTIVE,
     "bridge.inventory@1": Action.INVENTORY,
     "bridge.block_reserves@1": Action.DIRECT_RESERVES,
+    "native.blasting_cad@1": Action.RUN_DRAFT_COMMAND,
 }
 _ARTIFACT_SUFFIX = {Action.CAPTURE: ".bmp", Action.SOLID_GEOMETRY: ".json", Action.INVENTORY: ".json",
                     Action.DIRECT_RESERVES: ".json"}
@@ -246,10 +247,11 @@ class NativePipeExecutor:
         identity = None
         reserves = None
         expected_inputs = {"ui_tree_revision"}
-        extra = {Action.OPEN: {"file_ref"}, Action.RUN_COMMAND: {"command"}, Action.SAVE_ACTIVE: {"filename"}}
+        extra = {Action.OPEN: {"file_ref"}, Action.RUN_COMMAND: {"command"}, Action.SAVE_ACTIVE: {"filename"},
+                 Action.RUN_DRAFT_COMMAND: {"command", "draft_for_human_signoff"}}
         extra[Action.DIRECT_RESERVES] = {"solid_ref", "density_field", "category_field", "ore_label", "grade_field"}
         expected_inputs |= extra.get(action, set())
-        optional = {"profile", "modal"} if action == Action.RUN_COMMAND else set()
+        optional = {"profile", "modal"} if action in {Action.RUN_COMMAND, Action.RUN_DRAFT_COMMAND} else set()
         if not expected_inputs <= request.inputs.keys() <= expected_inputs | optional:
             raise ValueError("incorrect native action inputs")
         expected_modal = None
@@ -264,11 +266,19 @@ class NativePipeExecutor:
             if action == Action.DIRECT_RESERVES:
                 reserves = _reserve_payload(request.inputs)
                 identity = hashlib.sha256(reserves).hexdigest()
-        elif action == Action.RUN_COMMAND:
+        elif action in {Action.RUN_COMMAND, Action.RUN_DRAFT_COMMAND}:
             if self._commands is None:
                 self._commands = CommandRegistry()
             key = self._commands.resolve(request.inputs["command"], request.inputs.get("profile"))
-            if self._commands.commands[key]:
+            if action == Action.RUN_COMMAND:
+                if self._commands.commands[key]:
+                    return {"blocked": True, "code": RESTRICTED, "command": key}
+            elif not self._commands.commands[key]:
+                return {"blocked": True, "code": "NOT_A_BLASTING_DRAFT_COMMAND", "command": key}
+            elif request.inputs["draft_for_human_signoff"] is not True:
+                # The default interception is byte-for-byte preserved: an explicit
+                # blasting draft dispatch still returns the Wave 4 policy refusal
+                # unless the caller declared the human sign-off draft flag.
                 return {"blocked": True, "code": RESTRICTED, "command": key}
             leaf = key
             expected_modal = request.inputs.get("modal")
@@ -279,7 +289,8 @@ class NativePipeExecutor:
         payload = _json({"action": int(action), "file": leaf, "input_sha256": identity,
                          "asset_generation": request.expected_generation,
                          "ui_tree_revision": request.inputs["ui_tree_revision"]}
-                        | ({"expected_modal": expected_modal} if action == Action.RUN_COMMAND else {}))
+                        | ({"expected_modal": expected_modal} if action in {Action.RUN_COMMAND, Action.RUN_DRAFT_COMMAND}
+                           else {}))
         try:
             old = slot.ledger.status(operation_id)
         except KeyError:
@@ -318,9 +329,20 @@ class NativePipeExecutor:
                         temporary.unlink(missing_ok=True)
             reply = slot.pipe.call(action, native_revision, leaf)
             state = slot.twin.update(slot.session_id, reply)
+            if action == Action.RUN_DRAFT_COMMAND and not reply.draft:
+                # Fail closed: a bridge that does not confirm the draft bit on
+                # its own snapshot has not acknowledged the sign-off gate.
+                slot.ledger.mark_unknown(operation_id)
+                slot.stop()
+                return {"blocked": True, "code": "OUTCOME_UNKNOWN", "operation_id": operation_id,
+                        "state": "OUTCOME_UNKNOWN", "ui_state": state}
             confirmed_modal = (action == Action.RUN_COMMAND and expected_modal is not None and
                                reply.status == Status.MODAL_INTERCEPTED and reply.title == expected_modal)
-            if reply.status != Status.OK and not confirmed_modal:
+            draft_observed = (action == Action.RUN_DRAFT_COMMAND and
+                              reply.status in {Status.OK, Status.MODAL_INTERCEPTED} and
+                              (expected_modal is None or
+                               (reply.status == Status.MODAL_INTERCEPTED and reply.title == expected_modal)))
+            if reply.status != Status.OK and not confirmed_modal and not draft_observed:
                 if reply.status in {Status.MODAL_INTERCEPTED, Status.OUTCOME_UNKNOWN, Status.FAILED}:
                     slot.ledger.mark_unknown(operation_id)
                 else:
@@ -334,6 +356,15 @@ class NativePipeExecutor:
                     slot.ledger.reconcile(operation_id)
                     return result | {"blocked": True, "code": "EXPECTED_MODAL_MISSING", "operation_id": operation_id,
                                      "state": "ABORTED"}
+            elif action == Action.RUN_DRAFT_COMMAND:
+                if expected_modal is not None and not draft_observed:
+                    slot.ledger.reconcile(operation_id)
+                    return result | {"blocked": True, "code": "EXPECTED_MODAL_MISSING", "operation_id": operation_id,
+                                     "state": "ABORTED"}
+                result["command"] = {"key": leaf, "status": reply.status.name,
+                                     "draft_bridge_flag": bool(reply.draft),
+                                     "observed_modal": reply.title if reply.modal else None}
+                result["engineering_signoff"] = dict(ENGINEERING_SIGNOFF)
             if action in _READ_ARTIFACT:
                 result["artifact"] = _READ_ARTIFACT[action](slot.work / leaf)
                 if result["artifact"] is None:
@@ -353,6 +384,10 @@ class NativePipeExecutor:
         with self.pool.lock:
             if request.operation in MODELING_INPUTS:
                 from .modeling import run_workflow
+
+                return run_workflow(request, self.workspace)
+            if request.operation in BLASTING_CAD:
+                from .blasting_cad import run_workflow
 
                 return run_workflow(request, self.workspace)
             slot = self.pool._slot(self.workspace)

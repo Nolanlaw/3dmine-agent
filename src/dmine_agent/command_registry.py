@@ -9,6 +9,13 @@ from .baseline import PROJECT
 
 LEDGER_PATH = PROJECT / "data/reachability-ledger.json"
 RESTRICTED = "POLICY_RESTRICTED_DISCOVERY_ONLY"
+SIGNOFF_DRAFT_STATUS = "DRAFT_PENDING_LICENSED_ENGINEER_SIGN_OFF"
+ENGINEERING_SIGNOFF = {
+    "status": SIGNOFF_DRAFT_STATUS,
+    "auto_field_execution_authorized": False,
+    "standard_reference": "GB 6722 / Licensed Blasting Engineer Review Required",
+    "ai_role": "CAD_DRAFT_AND_CALCULATION_ONLY",
+}
 NON_BLAST_COMMANDS = frozenset({
     "AppServerM8::PitBlastOreShap",
     "AppServerM8::PitBlastVoronoiPlot",

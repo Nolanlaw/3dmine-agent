@@ -26,7 +26,7 @@ checks the local demo and CHM inputs, builds the FTS5 catalog and native
 components, then runs Doctor. `stage_wave2_topics.py` prepares the additional
 licensed sample copies for the Wave 2 native/topic tests. The installer checks
 existing demo copies against frozen hashes and checks the 231-page extraction.
-The 131-case
+The 134-case
 benchmark and the IQ/OQ/PQ check use those local binaries and files.
 For a host whose Python dependencies are installed only in `.venv`, use
 `.venv\Scripts\python.exe` in place of `py -3.12` in these commands.
@@ -86,12 +86,43 @@ Each recipe exports new files and verifies them in fresh private-desktop
 processes. Run `.venv\Scripts\python.exe scripts/run_wave5_modeling.py` to
 reproduce the four frozen examples and publish the report under `.wave5/`.
 
+### Blasting CAD drafts under the engineer sign-off gate
+
+The 37 blasting design commands (`AppServerM10Ext::*` mid-deep-hole layout,
+charging and reports plus `AppServerM18::*` open-pit bench design) keep their
+default `POLICY_RESTRICTED_DISCOVERY_ONLY` interception on every call. The
+explicit draft mode requires both the `native.blasting_cad@1` capability and
+`draft_for_human_signoff=True`; only then does the native bridge dispatch the
+real command inside the owned private desktop. Every receipt carries the
+unforgeable stamp
+
+```json
+"engineering_signoff": {
+  "status": "DRAFT_PENDING_LICENSED_ENGINEER_SIGN_OFF",
+  "auto_field_execution_authorized": false,
+  "standard_reference": "GB 6722 / Licensed Blasting Engineer Review Required",
+  "ai_role": "CAD_DRAFT_AND_CALCULATION_ONLY"
+}
+```
+
+so CAD drafts and parameter reports can never be released to the field without
+a licensed blasting engineer's review. `workflow.blasting_cad@1` runs the two
+official demos (underground mid-deep holes from `08_地下采矿/06_中深孔设计` and
+open-pit bench blasting from `07_露天采矿/14_露天台阶爆破设计`) through
+`ui.observe@1`/`ui.act@1` dialog evidence, fresh CAD exports and 300-DPI viewport
+PNGs, then reopens each export in a new VisualMine process and verifies exact
+`0.0 m` coordinate drift. Run
+`.venv\Scripts\python.exe scripts/run_wave5b_blasting_cad.py` and read
+`.wave5/wave5b-blasting-report.json`.
+
 ## Engineering evidence and exchange
 
 - FTS5 covers 753 live commands, 27 comment-only identifiers, 37 alias
   bindings, 96 statically discovered classes, 59 enums and 231 CHM pages.
-  The live Py2.7 probe observes 98 exposed classes. Restricted commands
-  are marked `POLICY_RESTRICTED_DISCOVERY_ONLY` in the reachability ledger.
+  The live Py2.7 probe observes 98 exposed classes. The 37 blasting commands
+  are marked `POLICY_RESTRICTED_DISCOVERY_ONLY` in the reachability ledger and
+  annotated as sign-off draft gated (`native.blasting_cad@1` with
+  `draft_for_human_signoff=True`; default calls stay intercepted).
 - The direct VC10 reserves report reproduced across fresh processes and matched
   an independent centre-point block calculation for volume, ore mass and metal.
   [ABI and measured results](docs/adr/ADR-011.md)
@@ -115,7 +146,7 @@ reproduce the four frozen examples and publish the report under `.wave5/`.
   plaintext, ArcGIS GeoJSON/WKT and drillhole tables, CorelDRAW SVG/DXF,
   and WPS audit tables. Test receipts preserve nine facets with 0 m drift.
   [Exchange profiles](docs/GEO_ICD_V2.md)
-- OQ checks all 131 cases and computes a Wilson 95% interval. PQ verifies two native solids against
+- OQ checks all 134 cases and computes a Wilson 95% interval. PQ verifies two native solids against
   independent mesh volumes and checks block-volume conservation and
   native viewport artifacts. [Measured benchmark](docs/DMINE_BENCH_V1.md)
 

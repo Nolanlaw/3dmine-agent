@@ -1,0 +1,31 @@
+{
+  "schema": "3dmine-bench/v1",
+  "track": "wave5b_blasting_cad",
+  "cases": [
+    {
+      "id": "B01", "check": "wave5b_blasting_cad", "surface": "visualmine", "variant": "underground",
+      "sessions": 2,
+      "denial_commands": ["AppServerM10Ext::Setup", "AppServerM10Ext::CreateRingHole", "AppServerM10Ext::ChargeHole"],
+      "drafts": ["AppServerM10Ext::Setup", "AppServerM10Ext::DisplayRingHole",
+                 "AppServerM10Ext::ReportGrade", "AppServerM10Ext::PlotBlastCell"],
+      "products": ["ug-draft.3dm", "ug-draft-lines.3ds", "underground-draft.png", "underground-reopen.png"],
+      "equals": {"coordinate_drift_m": 0.0, "signoff_status": "DRAFT_PENDING_LICENSED_ENGINEER_SIGN_OFF"},
+      "minimum": {"entity_count": 100, "surfaces": 1}
+    },
+    {
+      "id": "B02", "check": "wave5b_blasting_cad", "surface": "visualmine", "variant": "open_pit",
+      "sessions": 2,
+      "denial_commands": ["AppServerM18::BlastHoleSetup", "AppServerM18::BlastCharge", "AppServerM18::BlastReport"],
+      "drafts": ["AppServerM18::BlastHoleSetup", "AppServerM18::DisplayBlastInfo",
+                 "AppServerM18::BlastReport", "AppServerM18::BlastCharge"],
+      "products": ["op-draft.3dm", "op-draft-lines.3ds", "open_pit-draft.png", "open_pit-reopen.png"],
+      "equals": {"coordinate_drift_m": 0.0, "signoff_status": "DRAFT_PENDING_LICENSED_ENGINEER_SIGN_OFF"},
+      "minimum": {"entity_count": 1, "surfaces": 1}
+    },
+    {
+      "id": "B03", "check": "wave5b_gate", "surface": "visualmine",
+      "equals": {"restricted": 37, "gated": 37,
+                 "draft_action_refuses_non_restricted": true, "default_action_refuses_setup": true}
+    }
+  ]
+}

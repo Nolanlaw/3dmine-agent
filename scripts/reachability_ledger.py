@@ -48,7 +48,10 @@ def command_row(key, kind, title, body, source, observed):
     if kind == "xml_comment":
         route, status, basis = "COMMENT_ONLY", STATIC, "CUI XML comment"
     elif restricted_command(key, body.splitlines()):
-        route, status, basis = "DISCOVERY_ONLY", RESTRICTED, "Excluded from native command execution"
+        route, status, basis = "DISCOVERY_ONLY", RESTRICTED, (
+            "Excluded from native command execution by default; the licensed-engineer sign-off draft "
+            "gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the "
+            "private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY")
     elif detail is not None:
         route, status, basis = "L1", detail["status"], detail["basis"]
     elif key in L1_COMMANDS:
@@ -63,6 +66,11 @@ def command_row(key, kind, title, body, source, observed):
         route, status, basis = "L3", STATIC, "CUI control annotation"
     row = {"key": key, "kind": kind, "route": route, "status": status, "basis": basis,
            "labels": body.splitlines(), "sources": source.splitlines()}
+    if status == RESTRICTED:
+        row["draft_gate"] = "SIGNOFF_DRAFT_GATED"
+        row["gate_basis"] = ("Executable only under the licensed-engineer sign-off draft gate: "
+                             "native.blasting_cad@1 with draft_for_human_signoff=True; "
+                             "default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY")
     if detail is not None and status != RESTRICTED:
         row["live_evidence"] = detail["evidence"]
     return row
@@ -274,6 +282,22 @@ def markdown(data):
                           f"最优曲面坑底 {geometry['elevation_m'][0]:.0f} m，最大面片倾角 "
                           f"{geometry['max_face_inclination_deg']:.2f}°，表面积 {geometry['area_m2']:,.2f} m²。"
                           f"L0 地表净挖方与原生报告的相对差为 {geometry['report_volume_relative_difference']:.4%}。", ""]
+    gated = [row for row in data["commands"] if row.get("draft_gate") == "SIGNOFF_DRAFT_GATED"]
+    if gated:
+        lines.extend([
+            "## 人工签发草稿门控（爆破 CAD）",
+            "",
+            f"{len(gated)} 条爆破设计命令保持默认 `POLICY_RESTRICTED_DISCOVERY_ONLY` 拦截；仅在显式声明"
+            " `native.blasting_cad@1` 能力并传入 `draft_for_human_signoff=True` 时才可在私有桌面派发生成"
+            " CAD 草稿。每条授权回执强制携带 `DRAFT_PENDING_LICENSED_ENGINEER_SIGN_OFF` 签发印章"
+            "（GB 6722 / 注册爆破工程师审阅要求），`auto_field_execution_authorized` 恒为 `false`，"
+            "AI 职责限定为 CAD 草绘与参数计算，禁止自动下发至现场。",
+            "",
+            "| 命令 | 默认拦截 | 签发草稿门控 |",
+            "| --- | --- | --- |",
+        ])
+        lines.extend(f"| `{row['key']}` | `{row['status']}` | {row['draft_gate']} |" for row in gated)
+        lines.append("")
     lines.extend([
         "## 命令",
         "",

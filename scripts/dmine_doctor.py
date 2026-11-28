@@ -110,6 +110,9 @@ def main(argv=None):
         modeling = report["qualification"].get("PQ", {}).get("modeling_report")
         if modeling is not None:
             report["modeling"] = modeling
+        blasting = report["qualification"].get("PQ", {}).get("blasting_report")
+        if blasting is not None:
+            report["blasting"] = blasting
         atomic_write(QUALIFICATION, (json.dumps(report["qualification"], ensure_ascii=False,
                                                sort_keys=True, indent=2) + "\n").encode("utf-8"))
     valid_surface = (profiles["compact"]["count"] == 15 and profiles["hybrid"]["count"] == 22

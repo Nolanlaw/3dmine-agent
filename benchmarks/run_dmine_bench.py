@@ -21,6 +21,7 @@ from dmine_agent import __version__
 from dmine_agent.baseline import load_baseline, sha256
 from dmine_agent.camel_ir import CapabilityAuthority
 from dmine_agent.cas import atomic_write
+from dmine_agent.command_registry import CommandRegistry
 from dmine_agent.digital_twin import EntitySnapshot, semantic_diff
 from dmine_agent.executors.native_pipe_client import Action, NativePipeClient, Status
 from dmine_agent.executors.native_workspace import NativeProcessPool, UiaExecutor
@@ -36,8 +37,8 @@ from dmine_agent.protocol_fsm import verify
 from dmine_agent.qa.data_plane import check_data_boundary
 from dmine_agent.qa.metamorphic_suite import FACES, RELATIONS, box
 from dmine_agent.qa.qualification import (
-    BRIDGE, CASE_COUNT, MODELING_REPORT, PROBE, REPORT, VISUAL_EVIDENCE,
-    environment, model_acceptance, seal, statistics, suites, utc_now,
+    BLASTING_REPORT, BRIDGE, CASE_COUNT, MODELING_REPORT, PROBE, REPORT, VISUAL_EVIDENCE,
+    blasting_acceptance, environment, model_acceptance, seal, statistics, suites, utc_now,
 )
 from dmine_agent.qa.visual_diff import compare_visuals, export_viewport
 from dmine_agent.sdk import DEFAULT_DIRECTORY, MineClient, Workspace
@@ -435,6 +436,10 @@ class Bench:
             receipt = self.modeling["cases"][case["topic"]]["receipt"]
             return {"native_pids": receipt["native_pids"], "l0": receipt["l0"],
                     "artifacts": receipt["artifacts"]}
+        if case["check"] == "wave5b_blasting_cad":
+            receipt = self.blasting["cases"][case["variant"]]["receipt"]
+            return {"native_pids": receipt["native_pids"], "l0": receipt["l0"],
+                    "signoff": receipt["engineering_signoff"], "artifacts": receipt["artifacts"]}
         handlers = {
             "fsm": lambda c: self.protocol[c["field"]], "profile": self.profile, "ledger": self.ledger,
             "capability": self.capability, "trace": self.trace, "catalog": self.catalog,
@@ -445,7 +450,7 @@ class Bench:
             "modal": self.modal, "stale": self.stale, "saga": self.saga, "restart": self.restart,
             "native_chaos": self.native_chaos, "py27_timeout": self.py27_timeout, "uia_recovery": self.uia_recovery,
             "desktop_isolation": self.desktop_isolation,
-            "wave4": self.wave4,
+            "wave4": self.wave4, "wave5b_gate": self.wave5b_gate,
         }
         evidence = handlers[case["check"]](case)
         if "equals" in case:
@@ -459,6 +464,33 @@ class Bench:
     @cached_property
     def modeling(self):
         return model_acceptance()
+
+    @cached_property
+    def blasting(self):
+        return blasting_acceptance()
+
+    def wave5b_gate(self, case):
+        registry = CommandRegistry()
+        ledger = json.loads((PROJECT / "data/reachability-ledger.json").read_bytes())
+        rows = {row["key"]: row for row in ledger["commands"] if row["kind"] == "command"}
+        restricted = {key for key, blocked in registry.commands.items() if blocked}
+        gated = {key for key, row in rows.items() if row.get("draft_gate") == "SIGNOFF_DRAFT_GATED"}
+        require(len(restricted) == 37 and gated == restricted, "ledger sign-off gate annotation differs")
+        entries = [json.loads("[" + line.strip().rstrip(",").strip("{}") + "]") for line in
+                   (PROJECT / "native/Module_99_AgentBridge/build/commands.inc").read_text(encoding="ascii").splitlines()
+                   if line.strip()]
+        frozen = {key for name, key, entry_restricted in entries if entry_restricted}
+        require(frozen == restricted, "frozen bridge allowlist differs from the registry")
+        state = self.observe()
+        slot = self.slot
+        raw = slot.pipe.call(Action.RUN_COMMAND, state["native_revision"], "AppServerM10Ext::Setup")
+        require(raw.status == Status.POLICY_RESTRICTED_DISCOVERY_ONLY, "default command policy was bypassed")
+        draft = slot.pipe.call(Action.RUN_DRAFT_COMMAND, state["native_revision"], "AppServerM8::PitBlastOreShap")
+        require(draft.status == Status.POLICY_RESTRICTED_DISCOVERY_ONLY, "draft action admitted a non-blasting command")
+        require(slot.pipe.call(Action.INSPECT).revision == state["native_revision"],
+                "policy refusals moved the native revision")
+        return {"restricted": len(restricted), "gated": len(gated),
+                "draft_action_refuses_non_restricted": True, "default_action_refuses_setup": True}
 
     def wave4(self, case):
         operation = case["operation"]
@@ -574,10 +606,13 @@ def main():
     elapsed = monotonic() - began
     modeling = ({"path": MODELING_REPORT.relative_to(PROJECT).as_posix(),
                  "sha256": sha256(MODELING_REPORT)} if MODELING_REPORT.is_file() else None)
+    blasting = ({"path": BLASTING_REPORT.relative_to(PROJECT).as_posix(),
+                 "sha256": sha256(BLASTING_REPORT)} if BLASTING_REPORT.is_file() else None)
     report = seal({"schema": "3dmine-bench-report/v1", "version": __version__, "started_utc": timestamp,
                    "environment": environment(samples=bench.case_sources), "seconds": elapsed,
                    "summary": summary, "results": results, "visual_artifacts": bench.report_artifacts,
                    "topic_artifacts": bench.topic_artifacts, "modeling_report": modeling,
+                   "blasting_report": blasting,
                    "performance": bench.performance, "sample_paths": [p.relative_to(PROJECT).as_posix()
                                                                      for p in bench.case_sources]})
     atomic_write(REPORT, json_bytes(report) + b"\n")

@@ -12,7 +12,7 @@ from threading import RLock
 from types import MappingProxyType
 
 from .baseline import PROJECT, is_link, sha256
-from .camel_ir import MODELING_INPUTS, CapabilityAuthority, DataBinding, InputPort, Operation, OUTPUT, compile_plan
+from .camel_ir import BLASTING_CAD, MODELING_INPUTS, CapabilityAuthority, DataBinding, InputPort, Operation, OUTPUT, compile_plan
 from .catalog_fts import Catalog
 from .executors.ports import Dispatch, Route
 from .executors.py27_sandbox import Py27SandboxError
@@ -52,6 +52,15 @@ OPERATIONS = {
                                              "profile": InputPort("control_text", required=False),
                                              "modal": InputPort("control_text", required=False)},
                                    {"ui_state": "ui_state", "command": "native_command_receipt"}, changes_session=True),
+    "native.blasting_cad@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION,
+                                                  "command": InputPort("command_name"),
+                                                  "draft_for_human_signoff": InputPort("boolean"),
+                                                  "profile": InputPort("control_text", required=False),
+                                                  "modal": InputPort("control_text", required=False)},
+                                       {"ui_state": "ui_state", "command": "native_command_receipt",
+                                        "engineering_signoff": "engineering_signoff"}, changes_session=True),
+    **{operation: Operation(Route.L1, dict(ports), {"receipt": "native_blasting_receipt"})
+       for operation, ports in BLASTING_CAD.items()},
     "bridge.export@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION, "filename": InputPort("export_name")},
                                   {"ui_state": "ui_state", "artifact": "native_export"}),
     "bridge.inventory@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION},

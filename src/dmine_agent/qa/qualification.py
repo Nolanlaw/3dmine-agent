@@ -9,6 +9,7 @@ import sys
 
 from .. import __version__
 from ..baseline import BASELINE, PROJECT, WAVE5, is_link, load_baseline, sha256
+from ..command_registry import ENGINEERING_SIGNOFF, RESTRICTED, SIGNOFF_DRAFT_STATUS
 from ..interchange import decode_json, digest, json_bytes
 
 
@@ -16,10 +17,12 @@ REPORT = PROJECT / ".wave5/dmine-bench-v1-report.json"
 QUALIFICATION = PROJECT / ".wave5/dmine-iq-oq-pq.json"
 VISUAL_EVIDENCE = REPORT.parent / "bench-evidence"
 MODELING_REPORT = WAVE5 / "wave5-modeling-report.json"
+BLASTING_REPORT = WAVE5 / "wave5b-blasting-report.json"
 BRIDGE = PROJECT / "native/Module_99_AgentBridge/build/Module_99_AgentBridge.dll"
 PROBE = PROJECT / "native/DmineUiaProbe/build/DmineUiaProbe.exe"
 PY27 = PROJECT / ".shadow-runtime/py27/python.exe"
-TRACKS = {"protocol": 30, "engineering": 60, "adversarial": 30, "wave4": 7, "wave5_modeling": 4}
+TRACKS = {"protocol": 30, "engineering": 60, "adversarial": 30, "wave4": 7, "wave5_modeling": 4,
+          "wave5b_blasting_cad": 3}
 CASE_COUNT = sum(TRACKS.values())
 
 
@@ -62,7 +65,8 @@ def statistics(results):
 def suites():
     records = {}
     for track, count in TRACKS.items():
-        leaf = "wave5_modeling.json" if track == "wave5_modeling" else f"{track}_{count}.json"
+        leaf = {"wave5_modeling": "wave5_modeling.json",
+                "wave5b_blasting_cad": "wave5b_blasting_cad.json"}.get(track, f"{track}_{count}.json")
         path = PROJECT / "benchmarks/suites" / leaf
         suite = decode_json(path.read_bytes())
         if (suite["schema"], suite["track"], len(suite["cases"])) != ("3dmine-bench/v1", track, count):
@@ -133,13 +137,88 @@ def model_acceptance(report_path=MODELING_REPORT):
     return report
 
 
+def _blasting_artifact(record, folder):
+    path = PROJECT / record["path"]
+    if (not path.resolve().is_relative_to(folder) or is_link(path) or
+            [path.stat().st_size, sha256(path)] != [record["bytes"], record["sha256"]] or not record["bytes"]):
+        raise ValueError("blasting artifact differs from its native receipt")
+    return path
+
+
+def blasting_acceptance(report_path=BLASTING_REPORT):
+    """Read and cross-check the sign-off-gated blasting report and its delivered files."""
+    report = open_sealed(decode_json(report_path.read_bytes()))
+    tests = [case for case in suites()["wave5b_blasting_cad"] if "variant" in case]
+    if (report["schema"] != "dmine-wave5b-blasting/v1" or report["bridge_sha256"] != sha256(BRIDGE) or
+            set(report["cases"]) != {case["variant"] for case in tests}):
+        raise ValueError("missing current Wave 5B blasting evidence")
+    baseline = load_baseline()
+    for case in tests:
+        variant = case["variant"]
+        data = report["cases"][variant]
+        fixture, receipt = data["fixture"], data["receipt"]
+        pids = receipt["native_pids"]
+        if (receipt["schema"] != "dmine-blasting-cad/v1" or receipt["inputs"]["variant"] != variant or
+                len(pids) != case["sessions"] or len(set(pids)) != len(pids) or
+                any(type(pid) is not int or pid <= 0 for pid in pids)):
+            raise ValueError("Wave 5B draft lacks independent native sessions")
+        for port, record in fixture.items():
+            source = _blasting_artifact(record["source"], WAVE5 / "staged" / "blasting")
+            working = _blasting_artifact(record["working"], WAVE5 / "staged" / "blasting")
+            frozen = baseline[record["source_relative"]]
+            if (frozen[1:] != [record["source"]["bytes"], record["source"]["sha256"]] or
+                    record["working"]["sha256"] != receipt["inputs"]["sources"][port]["sha256"] or
+                    source.name != "source-" + working.name):
+                raise ValueError("blasting evidence is not bound to its frozen and working inputs")
+        if (receipt["engineering_signoff"] != ENGINEERING_SIGNOFF or
+                receipt["signoff_status"] != SIGNOFF_DRAFT_STATUS):
+            raise ValueError("blasting receipt is missing the enforced sign-off stamp")
+        if {row["command"] for row in receipt["denials"]} != set(case["denial_commands"]) or any(
+                row["code"] not in (RESTRICTED, "CAPABILITY_REQUIRED") for row in receipt["denials"]):
+            raise ValueError("blasting default interception evidence differs")
+        drafts = {row["command"]: row for row in receipt["drafts"]}
+        if (set(drafts) != set(case["drafts"]) or any(
+                row["status"] not in ("OK", "MODAL_INTERCEPTED") or
+                row["engineering_signoff"] != ENGINEERING_SIGNOFF or
+                not ("modal" in row or "observation" in row) for row in receipt["drafts"])):
+            raise ValueError("blasting draft dispatches lack stamped dialog evidence")
+        products = [_blasting_artifact(item, WAVE5 / "blasting") for item in receipt["artifacts"]]
+        if [path.name for path in products] != case["products"] or len({path.parent for path in products}) != 1:
+            raise ValueError("blasting products do not match the benchmark case")
+        raw = products[0].parent
+        if decode_json((raw / "result.json").read_bytes()) != receipt:
+            raise ValueError("native blasting receipt differs from the acceptance report")
+        opens = []
+        for path in raw.glob("*-steps.json"):
+            stages = decode_json(path.read_bytes())
+            opens.extend(row for row in stages if "pid" in row and "desktop" in row)
+        if sorted(row["pid"] for row in opens) != sorted(pids) or any(
+                not row["desktop"].startswith("WinSta0\\Dmine-") for row in opens):
+            raise ValueError("blasting phases do not match their owned process identities")
+        for field, expected in case["equals"].items():
+            parts = field.split(".")
+            actual = receipt["l0"] if parts[0] in receipt["l0"] else receipt
+            for part in parts:
+                actual = actual[part]
+            if actual != expected:
+                raise ValueError(f"{variant} benchmark field {field} differs")
+        for field, minimum in case["minimum"].items():
+            actual = receipt["l0"]
+            for part in field.split("."):
+                actual = actual[part]
+            if not actual >= minimum:
+                raise ValueError(f"{variant} benchmark field {field} fell below the threshold")
+    return report
+
+
 def environment(*, baseline=BASELINE, catalog=None, samples=()):
     catalog = PROJECT / ".wave1/catalog.sqlite" if catalog is None else catalog
     tracked = sorted((PROJECT / "src/dmine_agent").rglob("*.py"))
     tracked.extend(sorted((PROJECT / "benchmarks").rglob("*.py")))
     tracked.extend(sorted((PROJECT / "benchmarks/suites").glob("*.json")))
     tracked.extend(PROJECT / "scripts" / name for name in
-                   ("run_wave4_topics.py", "run_wave2_topics.py", "stage_wave2_topics.py", "run_wave5_modeling.py"))
+                   ("run_wave4_topics.py", "run_wave2_topics.py", "stage_wave2_topics.py", "run_wave5_modeling.py",
+                    "run_wave5b_blasting_cad.py"))
     evidence = {"host": platform.platform(), "python": platform.python_version(),
                 "python_executable_sha256": sha256(Path(getattr(sys, "_base_executable", sys.executable))),
                 "versions": {name: metadata.version(name) for name in ("mcp", "numpy", "scipy", "shapely", "pyproj", "Pillow")},
@@ -197,6 +276,10 @@ def qualify(installation, shadow, samples, catalog, *, baseline, report_path=REP
         if PROJECT / modeling["path"] != MODELING_REPORT or sha256(MODELING_REPORT) != modeling["sha256"]:
             raise ValueError("Wave 5 modeling report fingerprint differs")
         model_acceptance()
+        blasting = report["blasting_report"]
+        if PROJECT / blasting["path"] != BLASTING_REPORT or sha256(BLASTING_REPORT) != blasting["sha256"]:
+            raise ValueError("Wave 5B blasting report fingerprint differs")
+        blasting_acceptance()
         samples_verified = all(run_environment["samples"].get(key) == value for key, value in samples["sha256"].items())
         ok = (samples["ok"] and samples_verified and performance["solid_count"] == 2
               and 0 <= performance["max_volume_relative_residual"] <= .005
@@ -204,7 +287,8 @@ def qualify(installation, shadow, samples, catalog, *, baseline, report_path=REP
               and bool(visual) and performance["shutdown_verified"])
         pq = seal({"stage": "PQ", "ok": bool(ok), "previous_sha256": oq["sha256"], "bench_sha256": bench_digest,
                    "samples_sha256": samples["sha256"], "elapsed_seconds": report["seconds"], "performance": performance,
-                   "visual_artifacts": visual, "topic_artifacts": topics, "modeling_report": modeling})
+                   "visual_artifacts": visual, "topic_artifacts": topics, "modeling_report": modeling,
+                   "blasting_report": blasting})
     except (ValueError, OSError, TypeError, KeyError) as exc:
         errors["bench"] = str(exc)
         oq = seal({"stage": "OQ", "ok": False, "previous_sha256": iq["sha256"], "errors": errors})

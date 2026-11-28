@@ -56,6 +56,22 @@
       "command": "cmd /d /c \".venv\\Scripts\\python.exe scripts/run_wave5_modeling.py && .venv\\Scripts\\python.exe -m pytest -q tests/test_wave5_modeling.py\"",
       "timeoutSec": 360,
       "incidentOrigin": "Check STR checksums and reciprocal DTM edges, fence vendor viewport selection, and reopen each fresh modeling export in a new process."
+    },
+    {
+      "id": "3dmine-wave5b-blasting-gate",
+      "title": "Verify default blasting interception and the sign-off draft stamp",
+      "severity": "high",
+      "surface": "native-mcp",
+      "triggers": [
+        "src/dmine_agent/executors/blasting_cad.py",
+        "src/dmine_agent/executors/native_workspace.py",
+        "scripts/run_wave5b_blasting_cad.py",
+        "tests/test_wave5b_blasting_cad.py",
+        "benchmarks/suites/wave5b_blasting_cad.json"
+      ],
+      "command": "cmd /d /c \".venv\\Scripts\\python.exe scripts/run_wave5b_blasting_cad.py && .venv\\Scripts\\python.exe -m pytest -q tests/test_wave5b_blasting_cad.py\"",
+      "timeoutSec": 900,
+      "incidentOrigin": "The 37 blasting CAD commands stay POLICY_RESTRICTED_DISCOVERY_ONLY by default and only run under native.blasting_cad@1 with draft_for_human_signoff=True, stamped DRAFT_PENDING_LICENSED_ENGINEER_SIGN_OFF."
     }
   ]
 }

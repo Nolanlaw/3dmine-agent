@@ -37,6 +37,7 @@ class Action(IntEnum):
     INVENTORY = 17
     DIRECT_RESERVES = 18
     RESERVE_CELLS = 19
+    RUN_DRAFT_COMMAND = 20
 
 
 class Status(IntEnum):
@@ -63,6 +64,10 @@ class BridgeReply:
     @property
     def modal(self):
         return bool(self.flags & 1)
+
+    @property
+    def draft(self):
+        return bool(self.flags & 4)
 
 
 class _Overlapped(C.Structure):

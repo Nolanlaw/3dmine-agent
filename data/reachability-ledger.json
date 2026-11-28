@@ -3160,7 +3160,7 @@
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3175,14 +3175,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::ChargeHole",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3197,21 +3199,25 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::CopyRingHoles",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "地下(^U) 中深孔爆破 复制炮孔"
       ],
       "sources": [
         "common/cui/3dmine_profile_chinese/00_标准界面/menu_default.xml",
         "common/cui/3dmine_profile_chinese/01_煤炭界面/menu_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::CreareArc3By3HPoint",
@@ -3240,7 +3246,7 @@
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3255,14 +3261,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::CreateHoleBoundary",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3277,7 +3285,9 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::CreateMinedStopeBoundary",
@@ -3306,7 +3316,7 @@
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3321,14 +3331,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::CreateRingBlastCell",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3343,14 +3355,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::CreateRingHole",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3365,28 +3379,32 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::CreateRingHole2",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "地下(^U) 中深孔爆破 布置双钻机扇形孔"
       ],
       "sources": [
         "common/cui/3dmine_profile_chinese/00_标准界面/menu_default.xml",
         "common/cui/3dmine_profile_chinese/01_煤炭界面/menu_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::CreateSingleHole",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3401,7 +3419,9 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::CreateStopeSolid",
@@ -3452,7 +3472,7 @@
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3467,7 +3487,9 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::DefineMineDate",
@@ -3496,7 +3518,7 @@
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3511,14 +3533,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::DesignMode",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3533,14 +3557,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::DisplayRingHole",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3555,7 +3581,9 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::DrawVShap",
@@ -3584,7 +3612,7 @@
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3599,7 +3627,9 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::PlaneReport",
@@ -3628,7 +3658,7 @@
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3643,14 +3673,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::ReportGrade",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3665,14 +3697,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::ReportHoleToExcel",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3687,7 +3721,9 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM10Ext::SetStopeOffsetDist",
@@ -3708,7 +3744,7 @@
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3723,7 +3759,9 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM11::CopyEntityForPlot",
@@ -5098,7 +5136,7 @@
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 动画模拟",
@@ -5113,14 +5151,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::BlastCharge",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 设计装药",
@@ -5135,14 +5175,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::BlastChargeSetup",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 装药参数",
@@ -5157,14 +5199,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::BlastContoure",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 绘制等时线",
@@ -5179,14 +5223,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::BlastCopyCharge",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 复制装药",
@@ -5201,14 +5247,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::BlastFireSource",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 设置起爆点",
@@ -5223,14 +5271,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::BlastHoleRenumber",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 重新编号",
@@ -5245,14 +5295,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::BlastHoleSetup",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 布孔参数",
@@ -5267,14 +5319,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::BlastImportHole",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 导入实测孔",
@@ -5289,14 +5343,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::BlastMoveDirect",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 抛掷方向",
@@ -5311,14 +5367,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::BlastReport",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 报告",
@@ -5333,14 +5391,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::BlastTie",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 连接起爆网络",
@@ -5355,14 +5415,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::BlastTimeEnvelope",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 起爆时间分析",
@@ -5377,14 +5439,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::CreateHoleAlongString",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 沿线布孔",
@@ -5399,14 +5463,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::CreateManyHole",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 布置多孔",
@@ -5421,14 +5487,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::CreateSingleHole",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 布置单孔",
@@ -5443,14 +5511,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::DeleteBlastHole",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 删除爆孔",
@@ -5465,14 +5535,16 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM18::DisplayBlastInfo",
       "kind": "command",
       "route": "DISCOVERY_ONLY",
       "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "basis": "Excluded from native command execution by default; the licensed-engineer sign-off draft gate (native.blasting_cad@1 with draft_for_human_signoff=True) may dispatch it on the private desktop, and the default call still returns POLICY_RESTRICTED_DISCOVERY_ONLY",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 显示隐藏",
@@ -5487,7 +5559,9 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/toobar_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
-      ]
+      ],
+      "draft_gate": "SIGNOFF_DRAFT_GATED",
+      "gate_basis": "Executable only under the licensed-engineer sign-off draft gate: native.blasting_cad@1 with draft_for_human_signoff=True; default calls keep returning POLICY_RESTRICTED_DISCOVERY_ONLY"
     },
     {
       "key": "AppServerM19::AssignAuGrade",

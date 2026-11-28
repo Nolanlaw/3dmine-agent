@@ -103,6 +103,22 @@ class InputPort:
     output_kind: str | None = None
 
 
+# Sign-off-gated blasting CAD drafts. The workflow opens the staged official
+# demo copies, dispatches real restricted commands through native.blasting_cad@1
+# and records a licensed-engineer draft stamp on every receipt.
+BLASTING_CAD = MappingProxyType({
+    "workflow.blasting_cad@1": MappingProxyType({
+        "variant": InputPort("control_text"),
+        "design_ref": InputPort("drawing", data=True),
+        "unit_ref": InputPort("drawing", data=True, required=False),
+        "plan_ref": InputPort("drawing", data=True, required=False),
+        "tunnel_ref": InputPort("drawing", data=True, required=False),
+        "orebody_ref": InputPort("drawing", data=True, required=False),
+        "pit_ref": InputPort("drawing", data=True, required=False),
+    }),
+})
+
+
 @dataclass(frozen=True)
 class Operation:
     route: Route

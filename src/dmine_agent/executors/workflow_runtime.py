@@ -47,6 +47,12 @@ class WorkflowRuntime:
         args = {"command": key, "ui_tree_revision": self.inspect()["ui_tree_revision"]}
         return self.run("bridge.command@1", args | ({"modal": modal} if modal else {}))
 
+    def draft_command(self, key, *, modal=None, draft=True):
+        """Dispatch one of the 37 sign-off-gated blasting CAD commands."""
+        args = {"command": key, "draft_for_human_signoff": draft,
+                "ui_tree_revision": self.inspect()["ui_tree_revision"]}
+        return self.run("native.blasting_cad@1", args | ({"modal": modal} if modal else {}))
+
     def observe(self):
         for _ in range(6):
             result = self.run("ui.observe@1")
