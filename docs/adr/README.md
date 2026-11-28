@@ -12,3 +12,4 @@
 | [008](ADR-008.md) | geo-icd/v2 exchange and consumption |
 | [009](ADR-009.md) | Local OTLP tracing and half-open circuit |
 | [010](ADR-010.md) | Benchmark, qualification and release |
+| [011](ADR-011.md) | Native execution policy and VC10 reserves ABI |

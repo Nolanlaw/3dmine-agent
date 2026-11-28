@@ -1,14 +1,17 @@
-# 3DMineBench v1.0 | 实机评测
+# 3DMineBench v1.1 | 实机评测
 
-The frozen suite contains 120 independently scored assertions across
-protocol/safety, mining engineering and adversarial/recovery. The runner
+The frozen suite contains 127 scored assertions across protocol/safety,
+mining engineering, adversarial/recovery and native Wave 4 operations. The runner
 uses the project's catalog and ledger, the frozen demonstration copies, a
 licensed private VisualMine desktop, the Py2.7 vendor module and the live
 UIA/MSAA probe. Shared results within a track carry evidence from the same
 real operation, such as the 81,709-cell block-model report and the volume
-and block count of its 18,249-cell interior selection.
+and block count of its 18,249-cell ore selection. Wave 4 adds live protocol
+receipts for command policy, Py2.7 procedures, active entities and a fenced
+modal write. The later topic cases run the dated scheduler and pit shell export
+through fresh native processes and record their receipts with the benchmark.
 
-题库按协议与安全、矿业工程、对抗与恢复三轨冻结。真机轨道通过同一私有会话
+题库按协议与安全、矿业工程、对抗与恢复、Wave 4 原生操作四轨冻结。真机轨道通过同一私有会话
 复用几何、视觉和块体测量。故障恢复用例退休并重建本次拥有的会话，再验证
 新进程的管道、修订号与无障碍树。每题记录实际执行面、读出和用时。
 
@@ -16,14 +19,15 @@ and block count of its 18,249-cell interior selection.
 
 | Track / 赛道 | Passed / 总题数 | Pass rate | Wilson 95% CI | Case time / 题目用时 |
 | --- | ---: | ---: | ---: | ---: |
-| Protocol and safety / 协议与安全 | 30 / 30 | 100.00% | 88.6487%–100.0000% | 0.234 s |
-| Mining engineering / 矿业工程 | 60 / 60 | 100.00% | 93.9828%–100.0000% | 46.063 s |
-| Adversarial and recovery / 对抗与恢复 | 30 / 30 | 100.00% | 88.6487%–100.0000% | 22.812 s |
-| Overall / 合计 | 120 / 120 | 100.00% | 96.8981%–100.0000% | 69.109 s |
+| Protocol and safety / 协议与安全 | 30 / 30 | 100.00% | 88.6487%–100.0000% | 0.172 s |
+| Mining engineering / 矿业工程 | 60 / 60 | 100.00% | 93.9828%–100.0000% | 25.407 s |
+| Adversarial and recovery / 对抗与恢复 | 30 / 30 | 100.00% | 88.6487%–100.0000% | 20.750 s |
+| Wave 4 native operations / 原生操作 | 7 / 7 | 100.00% | 64.5670%–100.0000% | 100.500 s |
+| Overall / 合计 | 127 / 127 | 100.00% | 97.0640%–100.0000% | 146.829 s |
 
-Full measured elapsed time, including setup and shutdown, was **69.219 s**.
+Full measured elapsed time, including setup and shutdown, was **146.890 s**.
 The measured environment SHA-256 was
-`7de2a17c71c2b10ac63f79ab94bc0ac90fc09b21107d1fe3d239a30a47d3c1f7`.
+`88fbb99a23c1297869d4e8b0ab46254cc4abcc9e6e1b004117204a64c0e091ad`.
 
 The score interval uses the two-sided Wilson formula at
 `z = 1.959963984540054`. The frozen assertions share fixtures and several
@@ -31,7 +35,7 @@ native observations. Interpret the intervals as descriptive summaries of
 these cases.
 
 The tracked engineering results include a 3DMine/independent volume
-residual of at most `6.45e-14` relative across two solids, 533,000,000 m³ in
+residual of at most `6.63e-14` relative across two solids, 533,000,000 m³ in
 the full block model, and 9,124,500 m³ inside the selected solid with zero
 block-volume residual. The four frozen L0 samples include a 43-hole
 drillhole database. The exchange cases read back nine facets with zero
@@ -42,18 +46,40 @@ SSIM 0.992740. The case receipts record failures as well as passes.
 
 ```powershell
 scripts\Install.cmd --samples
+py -3.12 scripts/stage_wave2_topics.py
 py -3.12 benchmarks/run_dmine_bench.py
 scripts\Doctor.cmd --samples --prepare-shadow --iq-oq-pq
 ```
 
 The full run has a 180-second acceptance budget on the qualified host.
-It writes `.wave3/dmine-bench-v1-report.json` and the native PNG evidence and
-OTLP JSON under `.wave3/bench-evidence/`. Doctor checks the case order,
-pass rate, Wilson intervals, build and fixture fingerprints, and visual
-file hashes, then writes `.wave3/dmine-iq-oq-pq.json` with the linked seals.
+It writes `.wave4/dmine-bench-v1-report.json` and the native PNGs, topic receipts
+and OTLP JSON under `.wave4/bench-evidence/`. Doctor checks the case order,
+pass rate, Wilson intervals, build and fixture fingerprints, and both visual and
+topic file hashes, then writes `.wave4/dmine-iq-oq-pq.json` with the linked seals.
 Native commands execute on an owned Windows desktop. The runner verifies
 that no `VisualMine.exe` or `DmineUiaProbe.exe` remains afterward.
 
 评测机需要 64 位 Python 3.12、Access ODBC、冻结的 3DMine 2017.5、工作区内
 兼容的 Python 2.7 及许可。报告通过 SHA-256 将环境指纹、可视证据和逐题结果
 关联到同一次运行。IQ、OQ、PQ 报告用于本机配置与运行资质确认。
+
+## Separate native workflow receipts | 原生专题回执
+
+Run `py -3.12 scripts/run_wave4_reserves.py` for the direct VC10 and L0 reserve
+comparison, and `py -3.12 scripts/run_wave4_topics.py` for the native mining
+workflows. Both runners preserve new results and independent readbacks in
+`.wave4/`.
+
+The native pit run generated one optimum and nine nested shells. The native
+`.3dm` export reopened with ten unchanged meshes. The optimum covers 354,400 m²
+in plan and has a surface area of 520,697.63 m². Its elevations are 60–380 m and
+its maximum triangle inclination is 82.35°. The signed volume between the pit
+and original terrain is 35,609,299.94 m³, 0.4465% below the native block report.
+
+两份原生掘进计划报告分别对应 `2010-01-01` 和 `2010-02-01`，结束日期为 `2013-01-10`
+与 `2013-02-10`，工期均为 1,105 天。两份新导出的分支文件各由独立进程读回 19 条分支，
+总长均为 `1,662.1878247960205 m`。原生报告给出总量 8,951.15 m³，L0 从分支文件的起始偏移、
+进尺速率和统一断面把总量分摊到自然月。对比同一个 2010 年 2 月，1 月开工方案为
+28 m／150.78 m³，2 月开工方案为 24 m／129.24 m³。
+通风重开 30 条非零分支，边界净流量为零。既有围岩、矿体和折线几何的两次指纹一致。
+本轮附带新模型、两份原始报表和逐月数据的实测回执位于 `.wave4/topics/7519cf8f/result.json`。

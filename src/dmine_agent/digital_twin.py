@@ -117,7 +117,7 @@ class DigitalTwin:
         atomic_write(self.path, str(revision + 1).encode("ascii"))
         return revision + 1
 
-    def update(self, session_id, reply, *, rows=None):
+    def update(self, session_id, reply, *, rows=None, force_revision=False):
         """Keep the last document title while a modal owns the active window."""
         with self._lock:
             previous = self._state
@@ -134,19 +134,21 @@ class DigitalTwin:
             candidate = UiState(previous.ui_tree_revision if same_session else 0, session_id,
                                 reply.revision, reply.window, reply.ui_thread, document_title,
                                 reply.title if reply.modal else None, tree_digest)
-            if candidate != previous:
+            if candidate != previous or force_revision:
                 candidate = replace(candidate, ui_tree_revision=self._advance())
             self._state = candidate
             return asdict(candidate)
 
-    def consume(self, revision):
+    def consume(self, revision, *, modal_window=None, require_tree=False):
         with self._lock:
             state = self._state
-            if state is not None and state.modal_title is not None:
+            if state is not None and ((state.modal_title is not None) != (modal_window is not None) or
+                                      modal_window is not None and modal_window != state.window):
                 raise UiConflict("MODAL_INTERCEPTED", asdict(state))
-            if state is None or type(revision) is not int or revision != state.ui_tree_revision:
+            if (state is None or type(revision) is not int or revision != state.ui_tree_revision or
+                    require_tree and state.tree_digest is None):
                 raise UiConflict("STALE_UI_REVISION", asdict(state) if state is not None else None)
-            self._state = replace(state, ui_tree_revision=self._advance())
+            self._state = replace(state, ui_tree_revision=self._advance(), tree_digest=None)
             return state.native_revision
 
     def snapshot(self, generation, entities=()):

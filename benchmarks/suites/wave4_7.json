@@ -1,0 +1,13 @@
+{
+  "schema": "3dmine-bench/v1",
+  "track": "wave4",
+  "cases": [
+    {"id":"W01","check":"wave4","surface":"visualmine","operation":"policy","equals":"POLICY_RESTRICTED_DISCOVERY_ONLY"},
+    {"id":"W02","check":"wave4","surface":"py27","operation":"vector","points":[[3,4,0],[0,0,2]],"field":"length","equals":5},
+    {"id":"W03","check":"wave4","surface":"py27","operation":"cuboid","points":[[0,0,0],[2,3,4]],"field":"volume_m3","equals":24},
+    {"id":"W04","check":"wave4","surface":"visualmine","operation":"inventory","equals":2},
+    {"id":"W05","check":"wave4","surface":"uia-msaa","operation":"modal_close","equals":"Win32.BM_CLICK"},
+    {"id":"W06","check":"wave4","surface":"visualmine","operation":"schedule","equals":3},
+    {"id":"W07","check":"wave4","surface":"visualmine","operation":"pit","maximum":0.005}
+  ]
+}

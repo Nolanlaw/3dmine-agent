@@ -12,12 +12,14 @@ from ..baseline import BASELINE, PROJECT, sha256
 from ..interchange import decode_json, digest, json_bytes
 
 
-REPORT = PROJECT / ".wave3/dmine-bench-v1-report.json"
-QUALIFICATION = PROJECT / ".wave3/dmine-iq-oq-pq.json"
+REPORT = PROJECT / ".wave4/dmine-bench-v1-report.json"
+QUALIFICATION = PROJECT / ".wave4/dmine-iq-oq-pq.json"
+VISUAL_EVIDENCE = REPORT.parent / "bench-evidence"
 BRIDGE = PROJECT / "native/Module_99_AgentBridge/build/Module_99_AgentBridge.dll"
 PROBE = PROJECT / "native/DmineUiaProbe/build/DmineUiaProbe.exe"
 PY27 = PROJECT / ".shadow-runtime/py27/python.exe"
-TRACKS = {"protocol": 30, "engineering": 60, "adversarial": 30}
+TRACKS = {"protocol": 30, "engineering": 60, "adversarial": 30, "wave4": 7}
+CASE_COUNT = sum(TRACKS.values())
 
 
 def utc_now():
@@ -65,7 +67,7 @@ def suites():
             raise ValueError(f"invalid suite {track}")
         records[track] = suite["cases"]
     all_cases = [case for cases in records.values() for case in cases]
-    if len({case["id"] for case in all_cases}) != 120:
+    if len({case["id"] for case in all_cases}) != CASE_COUNT:
         raise ValueError("benchmark case IDs must be unique")
     return records
 
@@ -75,6 +77,8 @@ def environment(*, baseline=BASELINE, catalog=None, samples=()):
     tracked = sorted((PROJECT / "src/dmine_agent").rglob("*.py"))
     tracked.extend(sorted((PROJECT / "benchmarks").rglob("*.py")))
     tracked.extend(sorted((PROJECT / "benchmarks/suites").glob("*.json")))
+    tracked.extend(PROJECT / "scripts" / name for name in
+                   ("run_wave4_topics.py", "run_wave2_topics.py", "stage_wave2_topics.py"))
     evidence = {"host": platform.platform(), "python": platform.python_version(),
                 "python_executable_sha256": sha256(Path(getattr(sys, "_base_executable", sys.executable))),
                 "versions": {name: metadata.version(name) for name in ("mcp", "numpy", "scipy", "shapely", "pyproj", "Pillow")},
@@ -102,7 +106,7 @@ def qualify(installation, shadow, samples, catalog, *, baseline, report_path=REP
             raise ValueError("benchmark case receipts do not match the frozen suites")
         summary = {track: statistics([r for r in results if r["track"] == track]) for track in TRACKS}
         summary["total"] = statistics(results)
-        if report["summary"] != summary or summary["total"]["passed"] != 120 or report["version"] != __version__:
+        if report["summary"] != summary or summary["total"]["passed"] != CASE_COUNT or report["version"] != __version__:
             raise ValueError("benchmark statistics, version, or passing coverage differ")
         run_environment = report["environment"]
         sample_paths = [PROJECT / name for name in report["sample_paths"]]
@@ -120,10 +124,14 @@ def qualify(installation, shadow, samples, catalog, *, baseline, report_path=REP
                    "summary": summary})
         performance = report["performance"]
         visual = report["visual_artifacts"]
-        for item in visual.values():
-            path = PROJECT / item["path"]
-            if not path.resolve().is_relative_to(PROJECT / ".wave3") or sha256(path) != item["sha256"]:
-                raise ValueError("viewport artifact fingerprint differs")
+        topics = report["topic_artifacts"]
+        if set(topics) != {"pit", "schedule"}:
+            raise ValueError("native topic benchmark receipts are incomplete")
+        for artifacts, root in ((visual, VISUAL_EVIDENCE), (topics, VISUAL_EVIDENCE / "topics")):
+            for item in artifacts.values():
+                path = PROJECT / item["path"]
+                if not path.resolve().is_relative_to(root) or sha256(path) != item["sha256"]:
+                    raise ValueError("benchmark artifact fingerprint differs")
         samples_verified = all(run_environment["samples"].get(key) == value for key, value in samples["sha256"].items())
         ok = (samples["ok"] and samples_verified and performance["solid_count"] == 2
               and 0 <= performance["max_volume_relative_residual"] <= .005
@@ -131,7 +139,7 @@ def qualify(installation, shadow, samples, catalog, *, baseline, report_path=REP
               and bool(visual) and performance["shutdown_verified"])
         pq = seal({"stage": "PQ", "ok": bool(ok), "previous_sha256": oq["sha256"], "bench_sha256": bench_digest,
                    "samples_sha256": samples["sha256"], "elapsed_seconds": report["seconds"], "performance": performance,
-                   "visual_artifacts": visual})
+                   "visual_artifacts": visual, "topic_artifacts": topics})
     except (ValueError, OSError, TypeError, KeyError) as exc:
         errors["bench"] = str(exc)
         oq = seal({"stage": "OQ", "ok": False, "previous_sha256": iq["sha256"], "errors": errors})

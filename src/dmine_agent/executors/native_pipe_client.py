@@ -32,6 +32,11 @@ class Action(IntEnum):
     TOPIC_GEOMETRY = 12
     BLOCK_REPORT = 13
     SAVE_TOPIC_STRINGS = 14
+    RUN_COMMAND = 15
+    SAVE_ACTIVE = 16
+    INVENTORY = 17
+    DIRECT_RESERVES = 18
+    RESERVE_CELLS = 19
 
 
 class Status(IntEnum):
@@ -43,6 +48,7 @@ class Status(IntEnum):
     UNSUPPORTED = 5
     FAILED = 6
     OUTCOME_UNKNOWN = 7
+    POLICY_RESTRICTED_DISCOVERY_ONLY = 8
 
 
 @dataclass(frozen=True)

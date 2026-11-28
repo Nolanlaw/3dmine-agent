@@ -81,7 +81,7 @@ def main(argv=None):
     parser.add_argument("--sample-root", type=Path, default=PROJECT / ".wave1/demo")
     parser.add_argument("--samples", action="store_true", help="run the four copied demo files through L0")
     parser.add_argument("--prepare-shadow", action="store_true", help="build or verify the protected binary mirror")
-    parser.add_argument("--iq-oq-pq", action="store_true", help="qualify the installation and verify the 120-case report")
+    parser.add_argument("--iq-oq-pq", action="store_true", help="qualify the installation and verify the frozen benchmark")
     parser.add_argument("--bench-report", type=Path, default=REPORT)
     args = parser.parse_args(argv)
     report = {}

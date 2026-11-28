@@ -6,12 +6,13 @@
 
 | 状态 | 证据范围 |
 | --- | --- |
-| `VERIFIED_LIVE` | 实机命令输出或 Python 类型的运行时发现。Point3d 另有构造和 XYZ 读回。 |
+| `VERIFIED_LIVE` | 实机命令输出或 Python 类型的运行时发现。调用证据另见原生操作与对账。 |
 | `STATICALLY_MAPPED` | CUI、命令桥接入口、同类 L0 运算或 XML 注释的静态证据。 |
 | `REQUIRES_HUMAN_OR_LICENSE` | 需要核对业务输入、许可或交互前置条件。 |
 | `INTERACTIVE_ONLY` | 实机达到需要人确认参数的窗口。 |
+| `POLICY_RESTRICTED_DISCOVERY_ONLY` | 供检索和审计。原生命令桥拒绝执行。 |
 
-命令路由统计 · COMMENT_ONLY 27 · INTERACTIVE_OR_HUMAN 7 · L0 1 · L1 5 · L3 740
+命令路由统计 · COMMENT_ONLY 27 · DISCOVERY_ONLY 51 · INTERACTIVE_OR_HUMAN 4 · L0 1 · L1 6 · L3 691
 
 ## 专题实机验收
 
@@ -27,6 +28,28 @@
 境界样本记录的是既有曲面，排产样本记录的是原生保存后重开的既有分支。块体 L0 核验覆盖选后单元的体积合计。中深孔部分覆盖普通巷道和矿体网格读回。
 部分地下和围岩网格在坐标量级约 10⁹ 时，厂商闭合体积与移到局部原点后的独立积分出现明显差异。最大相对差异分别为地下 8058.43%、围岩巷道 2.79%、围岩矿体 248.21%。这三份专题证据的验收范围为几何重开，块体报告是另一项体积对账。
 原生输出与 UIA 回执位于 `.wave2/acceptance/95cb1790`。原始样本和原生副本均位于 Git 忽略区。
+
+## Wave 4 原生操作与对账
+
+51 条活动命令保留发现与审计身份。Python 调度器与原生桥分别校验执行策略。
+
+L2 的类型化向量、三维折线、三角形和长方体过程在独立 Py2.7 中执行并读回。活动文档过程通过进程内 Python 读回实体及模型连接状态。L3 在私有桌面实测一次性修订号、模态拒绝、日期写入、按钮点击及主动回读。
+
+活动文档读回 62,652 个实体、2 个图纸布局，块体已连接并返回 3 个字段。
+
+储量 ABI 在独立进程中复报一致。总体积 10,680,500 m³，矿石 25,092,375 t，TFe 52.062978%，金属 13,063,837.603 t。L0 体积、矿石量和金属量相对残差均为 0。
+
+排产确认开始日期 2010-02-01。原生采掘计划命令完成，重开 19 条分支，L0 长度 1,662.188 m。
+
+两份原生报表分别读回 2010-01-01 和 2010-02-01，工期均为 1,105 天，总掘进体积 8,951.15 m³。按均一断面分支分摊，首月进尺分别为 27 m 与 24 m。
+
+清零的 30 条通风分支重新求解并在独立进程读回，边界净流量 0 m³/s。
+
+几何重开核对 3 个巷道曲面、15 个矿体曲面及 327 条既有折线。
+
+影分身导入路径重写后的参数，原生求解产生 .wave4/topics/7519cf8f/7519cf8f-pit-report.txt。优化模型验收状态为 MODEL_REOPENED_AND_RECONCILED。
+
+新建 `.wave4/topics/7519cf8f/7519cf8f-pit-shells.3dm` 独立重开后，10 个曲面指纹一致。最优曲面坑底 60 m，最大面片倾角 82.35°，表面积 520,697.63 m²。L0 地表净挖方与原生报告的相对差为 0.4465%。
 
 ## 命令
 
@@ -178,33 +201,33 @@
 | `AppServerM0::ZoomBack` | L1 | STATICALLY_MAPPED |
 | `AppServerM10::CreateSliceAlongString` | L3 | STATICALLY_MAPPED |
 | `AppServerM10::CreateSlicePart` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::CancelDesignMode` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::ChargeHole` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::CopyRingHoles` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::CreareArc3By3HPoint` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::CreateBlastLayout` | INTERACTIVE_OR_HUMAN | REQUIRES_HUMAN_OR_LICENSE |
-| `AppServerM10Ext::CreateHoleBoundary` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::CreateMinedStopeBoundary` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::CreateParallelHole` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::CreateRingBlastCell` | INTERACTIVE_OR_HUMAN | REQUIRES_HUMAN_OR_LICENSE |
-| `AppServerM10Ext::CreateRingHole` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::CreateRingHole2` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::CreateSingleHole` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::CreateStopeSolid` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::CreateVerticalPointByHeight` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::CutBlastCellSolid` | INTERACTIVE_OR_HUMAN | REQUIRES_HUMAN_OR_LICENSE |
-| `AppServerM10Ext::DefineMineDate` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::DefineRigPosition` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::DesignMode` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::DisplayRingHole` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::DrawVShap` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::ModifyHole` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::PlaneReport` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::PlotBlastCell` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::ReportGrade` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::ReportHoleToExcel` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::SetStopeOffsetDist` | L3 | STATICALLY_MAPPED |
-| `AppServerM10Ext::Setup` | L3 | STATICALLY_MAPPED |
+| `AppServerM10Ext::CancelDesignMode` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::ChargeHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CopyRingHoles` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreareArc3By3HPoint` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreateBlastLayout` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreateHoleBoundary` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreateMinedStopeBoundary` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreateParallelHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreateRingBlastCell` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreateRingHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreateRingHole2` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreateSingleHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreateStopeSolid` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreateVerticalPointByHeight` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CutBlastCellSolid` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::DefineMineDate` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::DefineRigPosition` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::DesignMode` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::DisplayRingHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::DrawVShap` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::ModifyHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::PlaneReport` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::PlotBlastCell` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::ReportGrade` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::ReportHoleToExcel` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::SetStopeOffsetDist` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::Setup` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM11::CopyEntityForPlot` | L3 | STATICALLY_MAPPED |
 | `AppServerM11::CopyTextToClipbrd` | L3 | STATICALLY_MAPPED |
 | `AppServerM11::ImportMicroMineSolidFile` | L3 | STATICALLY_MAPPED |
@@ -230,7 +253,7 @@
 | `AppServerM11::SaveVRMLFile` | L3 | STATICALLY_MAPPED |
 | `AppServerM11::SelectionCopyToClipbrd` | L3 | STATICALLY_MAPPED |
 | `AppServerM14::LongScheduler` | L3 | STATICALLY_MAPPED |
-| `AppServerM14::PitOptimise` | L1 | INTERACTIVE_ONLY |
+| `AppServerM14::PitOptimise` | L1 | VERIFIED_LIVE |
 | `AppServerM14::PitSchedulerByLine` | L3 | STATICALLY_MAPPED |
 | `AppServerM14::PitSchedulerByPolygon` | L3 | STATICALLY_MAPPED |
 | `AppServerM14::PitSchedulerBySingleBlock` | L3 | STATICALLY_MAPPED |
@@ -250,8 +273,8 @@
 | `AppServerM16::BranchSchedularSetup` | INTERACTIVE_OR_HUMAN | REQUIRES_HUMAN_OR_LICENSE |
 | `AppServerM16::DrawGantt` | L3 | STATICALLY_MAPPED |
 | `AppServerM16::SchedularAnimate` | L3 | STATICALLY_MAPPED |
-| `AppServerM16::SchedularSetup` | L1 | INTERACTIVE_ONLY |
-| `AppServerM16::UgSchedularReport` | L3 | STATICALLY_MAPPED |
+| `AppServerM16::SchedularSetup` | L1 | VERIFIED_LIVE |
+| `AppServerM16::UgSchedularReport` | L1 | VERIFIED_LIVE |
 | `AppServerM17::AppendObjectToDWG` | L3 | STATICALLY_MAPPED |
 | `AppServerM17::CancelAllCuttingPlane` | L3 | STATICALLY_MAPPED |
 | `AppServerM17::ClipViewportForPlot` | L3 | STATICALLY_MAPPED |
@@ -271,24 +294,24 @@
 | `AppServerM17::DefineCuttingPlane` | L3 | STATICALLY_MAPPED |
 | `AppServerM17::PreviewCurForwardAndBackCutPlane` | L3 | STATICALLY_MAPPED |
 | `AppServerM17::RotateViewToCuttingPlane` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastAnimation` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastCharge` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastChargeSetup` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastContoure` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastCopyCharge` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastFireSource` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastHoleRenumber` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastHoleSetup` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastImportHole` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastMoveDirect` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastReport` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastTie` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::BlastTimeEnvelope` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::CreateHoleAlongString` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::CreateManyHole` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::CreateSingleHole` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::DeleteBlastHole` | L3 | STATICALLY_MAPPED |
-| `AppServerM18::DisplayBlastInfo` | L3 | STATICALLY_MAPPED |
+| `AppServerM18::BlastAnimation` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::BlastCharge` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::BlastChargeSetup` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::BlastContoure` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::BlastCopyCharge` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::BlastFireSource` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::BlastHoleRenumber` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::BlastHoleSetup` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::BlastImportHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::BlastMoveDirect` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::BlastReport` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::BlastTie` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::BlastTimeEnvelope` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::CreateHoleAlongString` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::CreateManyHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::CreateSingleHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::DeleteBlastHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM18::DisplayBlastInfo` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM19::AssignAuGrade` | COMMENT_ONLY | STATICALLY_MAPPED |
 | `AppServerM19::AssignMinedBlock` | COMMENT_ONLY | STATICALLY_MAPPED |
 | `AppServerM19::AssignResClass` | COMMENT_ONLY | STATICALLY_MAPPED |
@@ -766,12 +789,12 @@
 | `AppServerM8::InsertRoadCrossCrestToe` | L3 | STATICALLY_MAPPED |
 | `AppServerM8::InsertRoadInCrestToe` | L3 | STATICALLY_MAPPED |
 | `AppServerM8::InsertRoadOffsetToe` | L3 | STATICALLY_MAPPED |
-| `AppServerM8::PitBlastOreShap` | L3 | STATICALLY_MAPPED |
-| `AppServerM8::PitBlastVoronoiPlot` | L3 | STATICALLY_MAPPED |
-| `AppServerM8::PitIBlastDatabaseGradeGrid` | L3 | STATICALLY_MAPPED |
-| `AppServerM8::PitIBlastDatabaseImportData` | L3 | STATICALLY_MAPPED |
-| `AppServerM8::PitIBlastDatabaseNew` | L3 | STATICALLY_MAPPED |
-| `AppServerM8::PitIBlastDatabasePlotting` | L3 | STATICALLY_MAPPED |
+| `AppServerM8::PitBlastOreShap` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM8::PitBlastVoronoiPlot` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM8::PitIBlastDatabaseGradeGrid` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM8::PitIBlastDatabaseImportData` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM8::PitIBlastDatabaseNew` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM8::PitIBlastDatabasePlotting` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM8::PitSchedCutByPolygonRoad` | L3 | STATICALLY_MAPPED |
 | `AppServerM8::PitSchedCutByRoad` | L3 | STATICALLY_MAPPED |
 | `AppServerM8::PitSchedCutByToe` | L3 | STATICALLY_MAPPED |
@@ -815,45 +838,45 @@
 
 ## 别名
 
-| 别名 | 目标命令 | 来源界面 |
-| --- | --- | --- |
-| `a` | `AppServerM1::Create_Arc` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `b` | `AppServerM1::Edit_BreakPartial` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `c` | `AppServerM1::Create_Circle` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `ch` | `AppServerM0::ShowHideProperty` | 00_标准界面、01_煤炭界面、02_地勘界面 |
-| `ch` | `AppServerMain::ShowHideProperty` | 03_通风界面 |
-| `cha` | `AppServerM1::Edit_Chamfer` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `co` | `AppServerM1::Edit_Copy` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `cp` | `AppServerM1::Edit_Copy` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `e` | `AppServerM1::SelectionDelete` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `ex` | `AppServerM1::Edit_Extend` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `f` | `AppServerM1::Edit_Fillet` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `h` | `AppServerM0::InsertHatch` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `l` | `AppServerM1::Create_line` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `la` | `AppServerM0::LayerManage` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `li` | `AppServerM0::ListObject` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `ls` | `AppServerM0::ListObject` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `lt` | `AppServerM0::LineTypeManage` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `m` | `AppServerM1::Edit_Move` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `ma` | `AppServerM0::MatchProperty` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `mo` | `AppServerM0::ShowHideProperty` | 00_标准界面、01_煤炭界面、02_地勘界面 |
-| `mo` | `AppServerMain::ShowHideProperty` | 03_通风界面 |
-| `mt` | `AppServerM0::InsertMText` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `o` | `AppServerM2::PolylineOffsetByPick` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `op` | `AppServerM0::SystemOption` | 00_标准界面、01_煤炭界面、02_地勘界面 |
-| `op` | `AppServerMain::SystemOption` | 03_通风界面 |
-| `p` | `AppServerM0::CameraPan` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `pl` | `AppServerM1::Create_Polyline` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `po` | `AppServerM1::Create_Point` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `pol` | `AppServerM1::Create_Polygon` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `rec` | `AppServerM1::Create_Rectangle` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `spl` | `AppServerM2::CreateNaturalSpline` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `st` | `AppServerM0::InsertSText` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `t` | `AppServerM0::InsertMText` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `tar` | `AppServerM0::CameraTarget` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `tr` | `AppServerM1::Edit_Trim` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `x` | `AppServerM1::EditExplode` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
-| `z` | `AppServerM0::CameraZoomBox` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 |
+| 别名 | 目标命令 | 来源界面 | 状态 |
+| --- | --- | --- | --- |
+| `a` | `AppServerM1::Create_Arc` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `b` | `AppServerM1::Edit_BreakPartial` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `c` | `AppServerM1::Create_Circle` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `ch` | `AppServerM0::ShowHideProperty` | 00_标准界面、01_煤炭界面、02_地勘界面 | STATICALLY_MAPPED |
+| `ch` | `AppServerMain::ShowHideProperty` | 03_通风界面 | STATICALLY_MAPPED |
+| `cha` | `AppServerM1::Edit_Chamfer` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `co` | `AppServerM1::Edit_Copy` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `cp` | `AppServerM1::Edit_Copy` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `e` | `AppServerM1::SelectionDelete` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `ex` | `AppServerM1::Edit_Extend` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `f` | `AppServerM1::Edit_Fillet` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `h` | `AppServerM0::InsertHatch` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `l` | `AppServerM1::Create_line` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `la` | `AppServerM0::LayerManage` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `li` | `AppServerM0::ListObject` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `ls` | `AppServerM0::ListObject` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `lt` | `AppServerM0::LineTypeManage` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `m` | `AppServerM1::Edit_Move` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `ma` | `AppServerM0::MatchProperty` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `mo` | `AppServerM0::ShowHideProperty` | 00_标准界面、01_煤炭界面、02_地勘界面 | STATICALLY_MAPPED |
+| `mo` | `AppServerMain::ShowHideProperty` | 03_通风界面 | STATICALLY_MAPPED |
+| `mt` | `AppServerM0::InsertMText` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `o` | `AppServerM2::PolylineOffsetByPick` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `op` | `AppServerM0::SystemOption` | 00_标准界面、01_煤炭界面、02_地勘界面 | STATICALLY_MAPPED |
+| `op` | `AppServerMain::SystemOption` | 03_通风界面 | STATICALLY_MAPPED |
+| `p` | `AppServerM0::CameraPan` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `pl` | `AppServerM1::Create_Polyline` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `po` | `AppServerM1::Create_Point` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `pol` | `AppServerM1::Create_Polygon` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `rec` | `AppServerM1::Create_Rectangle` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `spl` | `AppServerM2::CreateNaturalSpline` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `st` | `AppServerM0::InsertSText` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `t` | `AppServerM0::InsertMText` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `tar` | `AppServerM0::CameraTarget` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `tr` | `AppServerM1::Edit_Trim` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `x` | `AppServerM1::EditExplode` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
+| `z` | `AppServerM0::CameraZoomBox` | 00_标准界面、01_煤炭界面、02_地勘界面、03_通风界面 | STATICALLY_MAPPED |
 
 ## Python 类
 

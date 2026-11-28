@@ -154,6 +154,66 @@ def _identifier(value):
     return type(value) is str and bool(IDENTIFIER.fullmatch(value))
 
 
+def valid_ui_action(action):
+    if type(action) is not dict or not action.keys() <= {
+        "selector", "verb", "text", "index", "key", "modal", "expected", "next_modal"
+    }:
+        return False
+    selector = action.get("selector")
+    if type(selector) is not dict or not selector or not selector.keys() <= {
+        "hwnd", "root", "source", "path", "windowClass", "name", "role"
+    }:
+        return False
+    for key, value in selector.items():
+        if key in {"hwnd", "root"}:
+            if type(value) is not int or not 0 < value <= 2**53 - 1:
+                return False
+        elif type(value) is not str or len(value) > 256 or "\0" in value:
+            return False
+    if selector.get("source", "UIA") not in {"UIA", "MSAA"}:
+        return False
+    verb = action.get("verb")
+    if type(verb) is not str or verb not in {
+        "invoke", "click", "set_value", "set_text", "select", "toggle", "expand", "collapse",
+        "set_combo", "set_tab", "set_date", "key"
+    }:
+        return False
+    expected = action.get("expected", "target")
+    if expected not in ("target", "closed", "modal"):
+        return False
+    if ("next_modal" in action) != (expected == "modal"):
+        return False
+    for key in ("modal", "next_modal"):
+        if key in action and (type(action[key]) is not str or not 0 < len(action[key]) <= 256 or "\0" in action[key]):
+            return False
+    if verb in {"set_value", "set_text", "set_date"}:
+        text = action.get("text")
+        if type(text) is not str or len(text) > 1024 or any(char in text for char in "\0\r\n:/\\"):
+            return False
+        if verb == "set_date":
+            from datetime import date
+
+            try:
+                if date.fromisoformat(text).isoformat() != text:
+                    return False
+            except ValueError:
+                return False
+    elif "text" in action:
+        return False
+    if verb in {"set_combo", "set_tab"}:
+        index = action.get("index")
+        if type(index) is not int or not 0 <= index <= 65535:
+            return False
+    elif "index" in action:
+        return False
+    if verb == "key":
+        if action.get("key") not in ("Enter", "Escape", "Tab", "Space", "Left", "Up", "Right", "Down"):
+            return False
+    elif "key" in action:
+        return False
+    return expected == "target" or verb in {"invoke", "click", "key"}
+
+
 def _scalar(kind, value):
     if kind == "number":
         return (type(value) is int and value.bit_length() <= 1024 or
@@ -164,6 +224,18 @@ def _scalar(kind, value):
         return type(value) is bool
     if kind == "revision":
         return type(value) is int and 0 < value <= 2**53 - 1
+    if kind == "ui_action":
+        return valid_ui_action(value)
+    if kind == "py27_procedure":
+        from .executors.py27_sandbox import validate_procedure
+
+        return validate_procedure(value)
+    if kind == "command_name":
+        return type(value) is str and bool(re.fullmatch(r"[A-Za-z0-9_:]{1,63}", value))
+    if kind == "control_text":
+        return type(value) is str and 0 < len(value) <= 256 and "\0" not in value
+    if kind == "export_name":
+        return type(value) is str and bool(re.fullmatch(r"[A-Za-z0-9_-]{1,48}\.(?:3dm|3ds|blk|dxf)", value))
     if kind == "dispatch_id":
         return isinstance(value, str) and len(value) <= 193 and "/" in value and all(
             _identifier(part) for part in value.split("/", 1))

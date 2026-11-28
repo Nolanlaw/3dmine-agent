@@ -1,6 +1,6 @@
-# 3DMine Agent 1.0.0
+# 3DMine Agent 1.1.0
 
-3DMine Agent 提供面向 3DMine 2017.5 的只读矿业审计与能力约束 SDK。原生层在
+3DMine Agent 提供面向 3DMine 2017.5 的独立矿业审计与能力约束原生操作。原生层在
 独占的 Windows 私有桌面启动 VisualMine 所有权会话，采集真实几何、视口及
 UIA/MSAA 状态。 [English](README.md)
 
@@ -33,11 +33,13 @@ FTS5 目录、原生桥和探针后运行 Doctor。供应商安装及演示数�
 .venv\Scripts\dmine-cli --json repl
 .venv\Scripts\dmine-mcp --transport stdio --profile hybrid
 .venv\Scripts\dmine-mcp --transport streamable-http --port 8765
+.venv\Scripts\dmine-cli --native --json repl
+.venv\Scripts\dmine-mcp --native --transport stdio --profile hybrid
 ```
 
 REPL 每行读取含 `tool` 和 `arguments` 的 JSON。HTTP 绑定回环端口，
 地址为 `http://127.0.0.1:8765/mcp`，校验 Host 和 Origin。工具面为
-`compact` 15 项、`hybrid` 22 项（21,835 B）及 `code_mode` 4 项。
+`compact` 15 项、`hybrid` 22 项（JSON-RPC 清单低于 22,000 B）及 `code_mode` 4 项。
 
 ```python
 from dmine_agent.sdk import MineClient
@@ -50,8 +52,10 @@ receipt = client.run(plan)
 otlp = client.workspace.traces.export()
 ```
 
-默认 MCP 工作区使用 L0。Python SDK 可显式接入 ABI 桥、隔离 Py2.7 和私有桌面
-UIA/MSAA 三类执行器。CaMeL 编译器检查能力、代际、操作、数据端口和有序依赖，
+默认 MCP 工作区使用 L0。使用 `--native`、`DMINE_NATIVE_RUNTIME=1` 或 Python 的
+`with Workspace.native() as workspace`，可启用 L1 ABI 桥、L2 Py2.7 与 L3 私有桌面。
+原生操作覆盖命令、实体清单、导出、储量报告、类型化 Py2.7 过程和控件写入。
+每次控件操作使用最新修订号，并显式指定预期模态窗口。CaMeL 编译器检查能力、代际、操作、数据端口和有序依赖，
 缺项时返回待询问题，暂不派发。已审核的计算节点可增量复用。中段失败会撤销尚未
 发布的缓存结果并记录私有会话补偿，已提交事实及未知结果保留在账本中供对账。
 
@@ -60,6 +64,16 @@ UIA/MSAA 三类执行器。CaMeL 编译器检查能力、代际、操作、数�
 - **目录与 L0**　目录收录 753 个实时命令、27 个仅注释标识、37 个别名绑定、
   96 个静态类、59 个枚举和 231 个帮助页。Py2.7 实机探测 98 个类。L0 支持
   MDB 钻孔、最小曲率、区间与组合样、网格体积、地统计与块体、坐标和单位审计。
+- **原生储量**　VC10 直调对两个矿体表面计算入选块体。独立进程重开结果一致，
+  L0 体积、矿石吨位和金属量的相对残差均为 0。[ABI 与实测](docs/adr/ADR-011.md)
+- **专题重开**　通风清空后解算并重开 30 条分支，边界净流量为 0。两次地下排产各重开 19 条
+  分支，原生总掘进体积均为 8,951.15 m³，1 月与 2 月开工方案各自的首月进尺为 27 m 与 24 m。
+  既有工程几何在独立进程中读回 3 个巷道曲面、15 个矿体曲面和 327 条折线。
+- **境界优化**　新建 `.3dm` 的 10 个曲面在独立进程中重开，网格指纹全部一致。最优境界坑底
+  60 m，最大面片倾角 82.35°，曲面面积 520,697.63 m²。L0 地表净挖方 35,609,299.94 m³，
+  与原生报告相差 0.4465%。[专题回执](docs/DMINE_BENCH_V1.md#separate-native-workflow-receipts--原生专题回执)
+- **命令策略**　所有已登记命令仍可检索。受限命令在台账和派发拒绝回执中标为
+  `POLICY_RESTRICTED_DISCOVERY_ONLY`。
 - **Digital Twin**　按稳定实体 ID 对比代际快照，输出体积、品位、包围盒和模态
   变化。原生视口按 300 DPI 导出，差异回执含 MSE、PSNR、SSIM 和像素包围盒。
 - **geo-icd/v2**　支持 Surpac ASCII STR/DTM 与块表、MapGIS 明码、ArcGIS
@@ -67,8 +81,8 @@ UIA/MSAA 三类执行器。CaMeL 编译器检查能力、代际、操作、数�
   属性完整保留，往返坐标漂移为 0 m。 [交换规范](docs/GEO_ICD_V2.md)
 - **可观测性**　全流程六类 Span，支持 W3C TraceContext 与 OTLP JSON。真实管道
   与 Py2.7 故障可触发熔断、单探测半开和恢复。
-- **评测与资质确认**　3DMineBench 共 120 题，120 题通过，总用时 69.219 s。Wilson 95% 区间为
-  96.8981%–100%。IQ/OQ/PQ 核对安装指纹、回执、原生矿体体积和块体守恒。
+- **评测与资质确认**　3DMineBench 共 127 题，按轨道计算 Wilson 95% 区间。
+  IQ/OQ/PQ 核对安装指纹、回执、原生矿体体积和块体守恒。
   [实测报告与复现](docs/DMINE_BENCH_V1.md)
 
 交换验收覆盖规范中列出的文件剖面，接收端桌面应用的现场导入行为需要独立核对。
@@ -76,5 +90,5 @@ UIA/MSAA 三类执行器。CaMeL 编译器检查能力、代际、操作、数�
 
 发布项包括 [Agent Skill](packaging/skill/SKILL.md)、
 [MCPB 清单](packaging/mcpb/manifest.json)、[SPDX SBOM](packaging/sbom.spdx.json) 和
-[架构决策](docs/adr/README.md)。打包脚本生成 `.wave3/3dmine-agent-1.0.0.mcpb`，
+[架构决策](docs/adr/README.md)。打包脚本生成 `.wave4/3dmine-agent-1.1.0.mcpb`，
 默认以 stdio 启动 hybrid，配置时选择安装后的 Python 和本地目录、样本。

@@ -1,7 +1,8 @@
-"""CLI and stateful JSON-lines REPL for the local L0 workspace."""
+"""CLI and stateful JSON-lines REPL for 3DMine workspaces."""
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -44,6 +45,8 @@ def main(argv=None):
     parser.add_argument("--profile", choices=PROFILES, default="hybrid")
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     parser.add_argument("--assets", type=Path, default=DEFAULT_DIRECTORY)
+    parser.add_argument("--native", action="store_true", default=os.environ.get("DMINE_NATIVE_RUNTIME") == "1",
+                        help="enable the private Windows runtime and native plan operations")
     commands = parser.add_subparsers(dest="command", required=True)
     discover = commands.add_parser("discover")
     discover.add_argument("query")
@@ -54,16 +57,18 @@ def main(argv=None):
     commands.add_parser("tools")
     commands.add_parser("repl")
     args = parser.parse_args(argv)
-    service = ToolService(Workspace.demo(args.assets, catalog=args.catalog), args.profile)
-    if args.command == "repl":
-        return _repl(service)
-    if args.command == "tools":
-        _write({"tools": service.describe()}, args.json)
-        return 0
-    result = (service.call("dmine_discover", {"query": args.query, "limit": args.limit}) if args.command == "discover"
-              else service.call(args.name, args.args))
-    _write(result, args.json)
-    return 0 if result["status"] == "ok" else 2
+    factory = Workspace.native if args.native else Workspace.demo
+    with factory(args.assets, catalog=args.catalog) as workspace:
+        service = ToolService(workspace, args.profile)
+        if args.command == "repl":
+            return _repl(service)
+        if args.command == "tools":
+            _write({"tools": service.describe()}, args.json)
+            return 0
+        result = (service.call("dmine_discover", {"query": args.query, "limit": args.limit}) if args.command == "discover"
+                  else service.call(args.name, args.args))
+        _write(result, args.json)
+        return 0 if result["status"] == "ok" else 2
 
 
 if __name__ == "__main__":

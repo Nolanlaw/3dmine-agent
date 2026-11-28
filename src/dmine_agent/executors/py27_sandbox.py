@@ -35,6 +35,23 @@ if request['operation'] == 'probe':
 elif request['operation'] == 'point3d':
     point = mine.Point3d(*request['xyz'])
     result = {'xyz': [point.x, point.y, point.z]}
+elif request['operation'] == 'vector':
+    left, right = [mine.Point3d(*p) for p in request['points']]
+    cross = left.cross(right)
+    result = {'dot': left.dot(right), 'cross': [cross.x, cross.y, cross.z], 'length': left.length()}
+elif request['operation'] == 'polyline':
+    polyline = mine.pyDb3DPolyline()
+    for point in request['points']:
+        polyline.appendVertex(*point)
+    actual = [polyline.getAt(i) for i in xrange(polyline.getCount())]
+    result = {'length_m': polyline.get3DLength(), 'points': [[p.x, p.y, p.z] for p in actual]}
+elif request['operation'] == 'triangle':
+    triangle = mine.GeTriangle(*[mine.Point3d(*p) for p in request['points']])
+    result = {'area_m2': triangle.getArea3D(), 'degenerate': triangle.isDegenerate()}
+elif request['operation'] == 'cuboid':
+    face = mine.pyDbFace()
+    face.createCuboid(*[mine.Point3d(*p) for p in request['points']])
+    result = {'triangles': face.getTriCount(), 'closed': face.isClosed(), 'volume_m3': abs(face.getGtsVolume())}
 else:
     raise ValueError('procedure is not registered')
 sys.stdout.write(json.dumps(result) + '\n')
@@ -45,10 +62,32 @@ class Py27SandboxError(RuntimeError):
     pass
 
 
+def validate_procedure(procedure):
+    if type(procedure) is not dict:
+        return False
+    operation = procedure.get("operation")
+    if type(operation) is not str:
+        return False
+    if operation == "document":
+        return procedure.keys() == {"operation"}
+    arity = {"vector": (2, 2), "polyline": (2, 1024), "triangle": (3, 3), "cuboid": (2, 2)}
+    if operation not in arity or procedure.keys() != {"operation", "points"}:
+        return False
+    points = procedure["points"]
+    low, high = arity[operation]
+    if type(points) is not list or not low <= len(points) <= high:
+        return False
+    if not all(type(point) is list and len(point) == 3 and
+               all(type(v) in {int, float} and abs(v) <= 1e12 and math.isfinite(v) for v in point)
+               for point in points):
+        return False
+    return operation != "cuboid" or all(a < b for a, b in zip(*points))
+
+
 class Py27Sandbox:
     route = Route.L2
 
-    def __init__(self, shadow: Path, *, timeout=10):
+    def __init__(self, shadow: Path, *, timeout=10, native=None):
         cache = PROJECT / ".shadow-runtime"
         self.shadow = shadow.resolve(strict=True)
         if self.shadow.parent != cache or is_link(shadow):
@@ -64,6 +103,7 @@ class Py27Sandbox:
         if not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("positive, finite sandbox timeout required")
         self.timeout = timeout
+        self.native = native
 
     def _run(self, request):
         # -c adds the current directory ahead of PYTHONPATH. Use the protected
@@ -112,4 +152,20 @@ class Py27Sandbox:
             return {"runtime": self.probe()}
         if request.operation == "py27.point3d@1" and set(request.inputs) == {"x", "y", "z"}:
             return {"point": self.point3d(**request.inputs)}
+        if request.operation == "py27.exec@1" and set(request.inputs) <= {"procedure", "ui_tree_revision"}:
+            procedure = request.inputs.get("procedure")
+            if not validate_procedure(procedure):
+                raise ValueError("unknown or invalid Py2.7 procedure")
+            revision = request.inputs.get("ui_tree_revision")
+            if procedure["operation"] == "document":
+                if self.native is None or revision is None:
+                    raise ValueError("document procedure requires a fenced active native workspace")
+                response = self.native.execute(Dispatch(request.operation_id, request.expected_generation, request.node_id,
+                                                        Route.L1, "bridge.inventory@1",
+                                                        {"ui_tree_revision": revision}, {}))
+                return response if response.get("blocked") else {"result": response["artifact"],
+                                                                 "ui_state": response["ui_state"]}
+            if revision is not None:
+                raise ValueError("standalone Py2.7 procedures do not accept a UI revision")
+            return {"result": self._run(procedure)}
         raise ValueError("unregistered Py2.7 operation")

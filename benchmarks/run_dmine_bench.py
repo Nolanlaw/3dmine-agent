@@ -1,4 +1,4 @@
-"""Run all 120 frozen 3DMineBench v1.0 cases against local services and native copies."""
+"""Run the frozen 3DMineBench v1.1 cases against local services and native copies."""
 
 from contextlib import ExitStack, closing
 import ctypes as C
@@ -35,12 +35,15 @@ from dmine_agent.observability import CircuitBreaker, CircuitOpen, CircuitState,
 from dmine_agent.protocol_fsm import verify
 from dmine_agent.qa.data_plane import check_data_boundary
 from dmine_agent.qa.metamorphic_suite import FACES, RELATIONS, box
-from dmine_agent.qa.qualification import BRIDGE, PROBE, REPORT, environment, seal, statistics, suites, utc_now
+from dmine_agent.qa.qualification import (
+    BRIDGE, CASE_COUNT, PROBE, REPORT, VISUAL_EVIDENCE, environment, seal, statistics, suites, utc_now,
+)
 from dmine_agent.qa.visual_diff import compare_visuals, export_viewport
 from dmine_agent.sdk import DEFAULT_DIRECTORY, MineClient, Workspace
 from dmine_agent.shadow_launcher import prepare_shadow
 from dmine_agent.surfaces import ToolService, list_bytes
 from dmine_doctor import DEMO, SAMPLE_NAMES, audit_samples
+from run_wave4_topics import DESTINATION as TOPIC_FIXTURES, pit, prepare_topics, schedule
 
 
 def require(predicate, reason):
@@ -61,12 +64,18 @@ class Bench:
         self.stack, self.folder = stack, folder
         self.workspace = Workspace.demo()
         self.report_artifacts = {}
+        self.topic_artifacts = {}
         self.performance = {}
         self.modal_revision = None
         self.initial_desktop = None
         self.native_pids = set()
         self.geometry_opened = False
         self.case_sources = list(DEFAULT_DIRECTORY / name for name in SAMPLE_NAMES)
+        self.case_sources.extend(TOPIC_FIXTURES / name for name in ("pit-blocks.blk", "ug-schedule.3ds"))
+
+    @cached_property
+    def topic_shadow(self):
+        return prepare_topics()
 
     @cached_property
     def baseline(self):
@@ -431,6 +440,7 @@ class Bench:
             "modal": self.modal, "stale": self.stale, "saga": self.saga, "restart": self.restart,
             "native_chaos": self.native_chaos, "py27_timeout": self.py27_timeout, "uia_recovery": self.uia_recovery,
             "desktop_isolation": self.desktop_isolation,
+            "wave4": self.wave4,
         }
         evidence = handlers[case["check"]](case)
         if "equals" in case:
@@ -440,6 +450,60 @@ class Bench:
         if "minimum" in case:
             require(evidence >= case["minimum"], "value fell short of threshold")
         return evidence
+
+    def wave4(self, case):
+        operation = case["operation"]
+        if operation == "policy":
+            state = self.observe()
+            key = "AppServerM18::BlastCharge"
+            service = self.run_native("bridge.command@1", {"command": key, "ui_tree_revision": state["ui_tree_revision"]})
+            raw = self.slot.pipe.call(Action.RUN_COMMAND, state["native_revision"], key)
+            require(raw.status == Status.POLICY_RESTRICTED_DISCOVERY_ONLY and raw.revision == state["native_revision"],
+                    "native command policy was bypassed")
+            return service["code"]
+        if operation in {"vector", "cuboid"}:
+            result = self.run_native("py27.exec@1", {"procedure": {"operation": operation, "points": case["points"]}})
+            return result["result"][case["field"]]
+        if operation == "inventory":
+            opened = self.run_native("bridge.open@1", {"file_ref": self.drawing,
+                                     "ui_tree_revision": self.observe()["ui_tree_revision"]})
+            result = self.run_native("bridge.inventory@1", {"ui_tree_revision": opened["ui_state"]["ui_tree_revision"]})
+            return len(result["artifact"]["entities"])
+        if operation in {"schedule", "pit"}:
+            tag = uuid4().hex[:8]
+            raw = self.folder / "topics" / tag
+            raw.mkdir(parents=True)
+            outcome = {"schedule": schedule, "pit": pit}[operation](self.topic_shadow, raw, tag)
+            self.native_pids.add(outcome["pid"])
+            if operation == "schedule":
+                first, second = outcome["runs"]
+                self.native_pids.update(run["reopened"]["pid"] for run in outcome["runs"])
+                value = first["plan"]["months"][0]["length_m"] - second["plan"]["months"][0]["length_m"]
+            else:
+                self.native_pids.add(outcome["reopen_pid"])
+                value = outcome["optimum_geometry"]["report_volume_relative_difference"]
+            receipt = raw / "result.json"
+            atomic_write(receipt, json_bytes(outcome) + b"\n")
+            self.topic_artifacts[operation] = {"path": receipt.relative_to(PROJECT).as_posix(),
+                                               "sha256": sha256(receipt)}
+            return value
+        state = self.observe()
+        reply = self.slot.pipe.call(Action.TEST_MODAL, state["native_revision"])
+        require(reply.status == Status.MODAL_INTERCEPTED, "no test modal to close")
+        for _ in range(5):
+            observed = self.run_native("ui.observe@1")
+            if not observed.get("blocked"):
+                break
+            sleep(.1)
+        candidates = [row for row in observed["tree"]["rows"] if row["source"] == "MSAA" and row["nativeWindow"]
+                      and row["windowClass"] == "Button" and row["root"] == reply.window]
+        require(len(candidates) == 1, "test modal has no unique confirmation control")
+        result = self.run_native("ui.act@1", {"ui_tree_revision": observed["ui_state"]["ui_tree_revision"],
+            "action": {"selector": {"source": "MSAA", "hwnd": candidates[0]["hwnd"], "path": "0"},
+                       "verb": "click", "modal": reply.title, "expected": "closed"}})
+        require(result["state"] == "COMMITTED" and result["ui_state"]["modal_title"] is None,
+                "native action did not close its declared modal")
+        return result["action"]["backend"]
 
 
 def running_images():
@@ -478,7 +542,7 @@ def running_images():
 def main():
     began, timestamp = monotonic(), utc_now()
     records = suites()
-    folder = REPORT.parent / "bench-evidence"
+    folder = VISUAL_EVIDENCE
     folder.mkdir(parents=True, exist_ok=True)
     results = []
     with ExitStack() as stack:
@@ -502,12 +566,13 @@ def main():
     report = seal({"schema": "3dmine-bench-report/v1", "version": __version__, "started_utc": timestamp,
                    "environment": environment(samples=bench.case_sources), "seconds": elapsed,
                    "summary": summary, "results": results, "visual_artifacts": bench.report_artifacts,
+                   "topic_artifacts": bench.topic_artifacts,
                    "performance": bench.performance, "sample_paths": [p.relative_to(PROJECT).as_posix()
                                                                      for p in bench.case_sources]})
     atomic_write(REPORT, json_bytes(report) + b"\n")
     print(json.dumps({"status": "completed", "seconds": elapsed, "summary": summary,
                       "environment_sha256": report["environment"]["sha256"], "report_sha256": sha256(REPORT)}))
-    return 0 if summary["total"]["passed"] == 120 and elapsed <= 180 and bench.performance["shutdown_verified"] else 1
+    return 0 if summary["total"]["passed"] == CASE_COUNT and elapsed <= 180 and bench.performance["shutdown_verified"] else 1
 
 
 if __name__ == "__main__":

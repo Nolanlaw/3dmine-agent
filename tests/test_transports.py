@@ -10,8 +10,10 @@ import sys
 import tempfile
 from threading import Thread
 import time
+from uuid import uuid4
 
 import anyio
+import pytest
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
@@ -48,13 +50,37 @@ def send(process, payload):
     process.stdin.flush()
 
 
-def read_line(process) -> bytes:
+def read_line(process, timeout=20) -> bytes:
     output = Queue()
     Thread(target=lambda: output.put(process.stdout.readline()), daemon=True).start()
-    return output.get(timeout=20)
+    return output.get(timeout=timeout)
 
 
-def test_stdio_raw_fd1_purity_and_structured_content():
+NATIVE_NODES = [
+    {"id": "header", "op": "native.header@1", "inputs": {"file_ref": "work://copy/02_块体模型.blk"}},
+    {"id": "bridge", "op": "bridge.inspect@1"},
+    {"id": "python", "op": "py27.probe@1"},
+    {"id": "desktop", "op": "ui.observe@1"},
+]
+NATIVE_SCOPES = [node["op"] for node in NATIVE_NODES]
+
+
+def native_plan(handle):
+    return {"schema": "3dmine-plan/v2", "operation_id": "Native-" + uuid4().hex,
+            "capability_token": handle["token"], "expected_generation": handle["generation"], "nodes": NATIVE_NODES}
+
+
+def check_native_result(result):
+    assert result["status"] == "ok", result
+    outputs = result["data"]["outputs"]
+    assert outputs["header"]["header"]["format"] == "3DMine_Block_Model_2.0"
+    assert outputs["bridge"]["ui_state"]["session_id"] == outputs["desktop"]["ui_state"]["session_id"]
+    assert len(outputs["python"]["runtime"]["classes"]) == 98
+    assert outputs["desktop"]["tree"]["desktop"].startswith("Dmine-")
+
+
+@pytest.mark.parametrize("native", [False, True])
+def test_stdio_raw_fd1_purity_and_structured_content(native):
     injection = """
 import os
 from dmine_agent import mcp_server
@@ -66,9 +92,9 @@ def injected(args):
 mcp_server._service = injected
 raise SystemExit(mcp_server.main())
 """
-    with subprocess_program(["-c", injection]) as (process, stderr):
+    with subprocess_program(["-c", injection, *(["--native"] if native else [])]) as (process, stderr):
         send(process, INIT)
-        assert json.loads(read_line(process))["result"]["serverInfo"]["name"] == "3dmine-agent"
+        assert json.loads(read_line(process, timeout=75 if native else 20))["result"]["serverInfo"]["name"] == "3dmine-agent"
         send(process, INITIALIZED)
         send(process, {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         raw = read_line(process)
@@ -78,11 +104,24 @@ raise SystemExit(mcp_server.main())
         print(f"stdio tools/list full UTF-8 JSON-RPC bytes={len(raw.rstrip())}")
         send(process, {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
                        "params": {"name": "dmine_status", "arguments": {}}})
-        assert json.loads(read_line(process))["result"]["structuredContent"]["data"]["tier"] == "L0_HEADLESS"
+        tier = "L3_UI_AUTOMATION" if native else "L0_HEADLESS"
+        assert json.loads(read_line(process))["result"]["structuredContent"]["data"]["tier"] == tier
         send(process, {"jsonrpc": "2.0", "id": 4, "method": "tools/call",
                        "params": {"name": "dmine_discover", "arguments": {} }})
         invalid = json.loads(read_line(process))["result"]
         assert invalid["isError"] is True and invalid["structuredContent"]["status"] == "error"
+        if native:
+            def call(number, name, arguments):
+                send(process, {"jsonrpc": "2.0", "id": number, "method": "tools/call",
+                               "params": {"name": name, "arguments": arguments}})
+                result = json.loads(read_line(process))["result"]
+                assert not result["isError"], result
+                return result["structuredContent"]
+
+            handle = call(5, "dmine_capability", {"scopes": NATIVE_SCOPES})["data"]
+            plan = native_plan(handle)
+            assert call(6, "dmine_plan_compile", {"plan": plan})["status"] == "ok"
+            check_native_result(call(7, "dmine_plan_run", {"plan": plan}))
         process.stdin.close()
         assert process.wait(timeout=15) == 0
         assert process.stdout.read() == b""
@@ -111,13 +150,15 @@ def _http(port, *, host, origin=None, duplicate_origin=None, method="POST"):
         connection.close()
 
 
-def test_loopback_streamable_http_real_requests():
+@pytest.mark.parametrize("native", [False, True])
+def test_loopback_streamable_http_real_requests(native):
     with socket.socket(socket.AF_INET) as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     with subprocess_program(["-m", "dmine_agent.mcp_server", "--transport", "streamable-http",
-                             "--port", str(port)]) as (process, stderr):
-        for _ in range(150):
+                             "--port", str(port), *(["--native"] if native else [])]) as (process, stderr):
+        deadline = time.monotonic() + (75 if native else 15)
+        while time.monotonic() < deadline:
             try:
                 with socket.create_connection(("127.0.0.1", port), timeout=.1):
                     break
@@ -150,6 +191,13 @@ def test_loopback_streamable_http_real_requests():
                     assert len(tools.tools) == 22
                     result = await session.call_tool("dmine_discover", {"query": "普通克里金"})
                     assert not result.isError and result.structuredContent["data"]["hits"][0]["key"] == "OrdinaryKriging"
+                    if native:
+                        handle = await session.call_tool("dmine_capability", {"scopes": NATIVE_SCOPES})
+                        assert not handle.isError
+                        plan = native_plan(handle.structuredContent["data"])
+                        result = await session.call_tool("dmine_plan_run", {"plan": plan})
+                        assert not result.isError
+                        check_native_result(result.structuredContent)
 
         anyio.run(client_check)
 

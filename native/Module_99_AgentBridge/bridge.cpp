@@ -5,17 +5,26 @@
 #include <sddl.h>
 #include <strsafe.h>
 #include <cstdint>
+#include <cmath>
+#include <cstdio>
 #include <cwchar>
 #include <cstring>
 #include <string>
+#include <memory>
 
 namespace {
 constexpr uint32_t magic = 0x324d4441;
 enum Action : uint32_t { Inspect = 1, Probe = 2, Open = 3, ZoomBack = 4,
                          TestModal = 5, CloseTestModal = 6, Capture = 7, ShortZoom = 8,
                          FitWorld = 9, SolidGeometry = 10, TopicCommand = 11,
-                         TopicGeometry = 12, BlockReport = 13, SaveTopicStrings = 14 };
-enum Status : uint32_t { Ok, Invalid, Busy, Stale, Modal, Unsupported, Failed, Unknown };
+                         TopicGeometry = 12, BlockReport = 13, SaveTopicStrings = 14,
+                         RunCommand = 15, SaveActive = 16, Inventory = 17,
+                         DirectReserves = 18, ReserveCells = 19 };
+enum Status : uint32_t { Ok, Invalid, Busy, Stale, Modal, Unsupported, Failed, Unknown, PolicyRestricted };
+struct CommandEntry { const char* key; const char* command; bool restricted; };
+constexpr CommandEntry command_entries[] = {
+#include "build/commands.inc"
+};
 struct Request {
     uint32_t signature, action;
     uint64_t revision;
@@ -147,7 +156,7 @@ LRESULT CALLBACK watch_modal(int code, WPARAM wparam, LPARAM lparam) {
         auto* create = reinterpret_cast<CBT_CREATEWNDW*>(lparam)->lpcs;
         auto kind = create->lpszClass;
         bool dialog = kind && (IS_INTRESOURCE(kind) ? reinterpret_cast<ULONG_PTR>(kind) == 32770 : wcscmp(kind, L"#32770") == 0);
-        if (dialog) {
+        if (dialog && !(create->style & WS_CHILD)) {
             AcquireSRWLockExclusive(&state);
             if (modal_count < ARRAYSIZE(modal_windows)) {
                 auto& modal = modal_windows[modal_count++];
@@ -189,12 +198,134 @@ bool work_file(const char* name, wchar_t (&path)[MAX_PATH]) {
             ch != '_' && ch != '-' && ch != '.') return false;
         leaf[i] = static_cast<wchar_t>(ch);
     }
+    const std::wstring stem(leaf, wcscspn(leaf, L"."));
+    for (const wchar_t* device : {L"CON", L"PRN", L"AUX", L"NUL"})
+        if (_wcsicmp(stem.c_str(), device) == 0) return false;
+    if (stem.size() == 4 && stem[3] >= L'1' && stem[3] <= L'9' &&
+        (_wcsnicmp(stem.c_str(), L"COM", 3) == 0 || _wcsnicmp(stem.c_str(), L"LPT", 3) == 0)) return false;
     return SUCCEEDED(StringCchPrintfW(path, ARRAYSIZE(path), L"%s\\%s", work_path, leaf));
 }
 
 bool emit(HANDLE handle, const void* data, DWORD size) {
     DWORD written = 0;
     return WriteFile(handle, data, size, &written, nullptr) && written == size;
+}
+
+struct Vc10Point { double x, y, z; };
+template<class T> struct Vc10Vector { T* first; T* last; T* capacity; };
+struct ReserveHeader {
+    uint32_t magic, vertices, triangles;
+    int method;
+    double nominal_density;
+    char density[64], category[64], ore[64], grade[64];
+};
+static_assert(sizeof(Vc10Point) == 24 && sizeof(Vc10Vector<Vc10Point>) == 24 && sizeof(ReserveHeader) == 280,
+              "frozen VC10 data layout");
+using ReserveCall = bool (*)(void*, const Vc10Vector<Vc10Point>&, const Vc10Vector<int>&, const int&,
+                            const double&, const void*, const void*, const void*, const void*,
+                            double&, double&, double&, Vc10Vector<double>&);
+using Vc10Alloc = void* (*)(size_t);
+using Vc10Free = void (*)(void*);
+using ArraySetAtGrow = void (*)(void*, ptrdiff_t, const void*);
+
+struct LegacyString {
+    void* instance = nullptr;
+    explicit LegacyString(const char* value) {
+        make_string(&instance);
+        format_string(&instance, "%s", value);
+    }
+    ~LegacyString() { destroy_string(&instance); }
+};
+
+bool physical_file(const wchar_t* path);
+
+bool read_exact(HANDLE handle, void* bytes, DWORD length) {
+    DWORD read = 0;
+    return ReadFile(handle, bytes, length, &read, nullptr) && read == length;
+}
+
+bool direct_reserves(const wchar_t* output, uint32_t& flags) {
+    flags = 0x100;
+    auto mine = GetModuleHandleW(L"MineApi.dll");
+    auto mfc = GetModuleHandleW(L"mfc100.dll");
+    if (!image_is(GetModuleHandleW(nullptr), 0x5a000d27, 0xc1000) ||
+        !image_is(GetModuleHandleW(L"MineBlock.dll"), 0x5a000cc8, 0x155000) ||
+        !image_is(GetModuleHandleW(L"msvcr100.dll"), 0x4df2bcac, 0xd2000)) return false;
+    auto call = lookup<ReserveCall>(mine, MAKEINTRESOURCEA(45));
+    auto alloc = lookup<Vc10Alloc>(mfc, MAKEINTRESOURCEA(1272));
+    auto free = lookup<Vc10Free>(mfc, MAKEINTRESOURCEA(1274));
+    auto make_array = lookup<StringConstructor>(mfc, MAKEINTRESOURCEA(857));
+    auto set_at_grow = lookup<ArraySetAtGrow>(mfc, MAKEINTRESOURCEA(11775));
+    auto destroy_array = lookup<StringDestructor>(mfc, MAKEINTRESOURCEA(1245));
+    auto database = get_database();
+    if (!call || !alloc || !free || !make_array || !set_at_grow || !destroy_array || !database) return false;
+    flags = 0x200;
+    std::wstring input(output, wcsrchr(output, L'.'));
+    input += L".res";
+    if (!physical_file(input.c_str())) return false;
+    auto file = CreateFileW(input.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
+                            FILE_FLAG_OPEN_REPARSE_POINT, nullptr);
+    if (file == INVALID_HANDLE_VALUE) return false;
+    auto close_handle = [](void* ptr) { CloseHandle(ptr); };
+    std::unique_ptr<void, decltype(close_handle)> owned_file(file, close_handle);
+    LARGE_INTEGER length = {};
+    ReserveHeader header = {};
+    if (!GetFileSizeEx(file, &length) || !read_exact(file, &header, sizeof(header)) ||
+        header.magic != 0x31535244 || header.vertices < 4 || header.vertices > 100000 ||
+        header.triangles < 4 || header.triangles > 100000 || header.method < 0 || header.method > 2 ||
+        !std::isfinite(header.nominal_density) || header.nominal_density <= 0 || header.nominal_density > 30) return false;
+    for (auto* field : {header.density, header.category, header.ore, header.grade})
+        if (!field[0] || strnlen_s(field, 64) == 64) return false;
+    const auto point_bytes = header.vertices * sizeof(Vc10Point), face_bytes = header.triangles * 4 * sizeof(int);
+    if (length.QuadPart != static_cast<LONGLONG>(sizeof(header) + point_bytes + face_bytes)) return false;
+    std::unique_ptr<void, Vc10Free> point_memory(alloc(point_bytes), free), face_memory(alloc(face_bytes), free);
+    auto points = static_cast<Vc10Point*>(point_memory.get());
+    auto faces = static_cast<int*>(face_memory.get());
+    if (!points || !faces || !read_exact(file, points, static_cast<DWORD>(point_bytes)) ||
+        !read_exact(file, faces, static_cast<DWORD>(face_bytes))) return false;
+    for (auto* p = points; p < points + header.vertices; ++p)
+        if (!std::isfinite(p->x) || !std::isfinite(p->y) || !std::isfinite(p->z)) return false;
+    for (uint32_t i = 0; i < header.triangles * 4; ++i)
+        if (i % 4 == 0 ? faces[i] != 3 : faces[i] < 0 || static_cast<uint32_t>(faces[i]) >= header.vertices) return false;
+
+    flags = 0x300;
+    Vc10Vector<Vc10Point> vertices = {points, points + header.vertices, points + header.vertices};
+    Vc10Vector<int> topology = {faces, faces + header.triangles * 4, faces + header.triangles * 4};
+    Vc10Vector<double> grades = {};
+    double volume = 0, ore = 0, waste = 0, grade = 0;
+    try {
+        LegacyString density_field(header.density), category_field(header.category), ore_label(header.ore);
+        LegacyString grade_field(header.grade);
+        alignas(8) unsigned char fields[40] = {};
+        make_array(fields);
+        std::unique_ptr<void, StringDestructor> owned_fields(fields, destroy_array);
+        set_at_grow(fields, 0, &grade_field.instance);
+        flags = 0x400;
+        const bool ok = call(database, vertices, topology, header.method, header.nominal_density,
+                             &density_field.instance, &category_field.instance, &ore_label.instance, fields,
+                             volume, ore, waste, grades);
+        std::unique_ptr<void, Vc10Free> owned_grades(grades.first, free);
+        if (!ok) return false;
+        flags = 0x500;
+        if (!grades.first || grades.last != grades.first + 1 || !std::isfinite(*grades.first)) return false;
+        grade = *grades.first;
+    } catch (...) {
+        if (grades.first) free(grades.first);
+        return false;
+    }
+    flags = 0x600;
+    if (!std::isfinite(volume) || !std::isfinite(ore) || !std::isfinite(waste) || volume <= 0 || ore < 0 || waste < 0)
+        return false;
+    char json[512];
+    const int bytes = sprintf_s(json, "{\"schema\":\"dmine-reserves/v1\",\"volume_m3\":%.17g,"
+        "\"ore_tonnes\":%.17g,\"other_tonnes\":%.17g,\"grade_percent\":%.17g,\"metal_tonnes\":%.17g}",
+        volume, ore, waste, grade, ore * grade / 100);
+    if (bytes <= 0) return false;
+    auto result = CreateFileW(output, GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (result == INVALID_HANDLE_VALUE) return false;
+    bool written = emit(result, json, bytes) && FlushFileBuffers(result);
+    CloseHandle(result);
+    return written;
 }
 
 bool capture(const wchar_t* path) {
@@ -284,7 +415,7 @@ db = mine.GetActiveDbDatabase()
 counts = {}
 surfaces = []
 polylines = []
-budget = 750000
+budget = 5000000
 seen = set()
 for kind in (EntityType.kSolidsObject, EntityType.kStringsObject, EntityType.kUnkownObject):
     entities = mine.ViewportEntityIter(db, kind)
@@ -318,8 +449,10 @@ for kind in (EntityType.kSolidsObject, EntityType.kStringsObject, EntityType.kUn
             vertices = [[p.x, p.y, p.z] for p in (points.at(i) for i in xrange(points.size()))]
             closed = face.isClosed()
             surfaces.append({'closed': closed, 'volume_m3': abs(face.getGtsVolume()) if closed else None,
+                             'layer': face.getLayerName().decode('mbcs', 'replace'),
+                             'sublayer': face.getSubLayerName().decode('mbcs', 'replace'),
                              'vertices': vertices, 'faces': triangles})
-        elif name == 'AcDb3DPolyline':
+        elif entity_type == 1 and kind == EntityType.kStringsObject:
             line = mine.pyDb3DPolyline(obj)
             budget -= line.getCount()
             if budget < 0:
@@ -362,6 +495,25 @@ report = {'schema': 'dmine-block-report/v1', 'full_model': full, 'inside_solid':
           'constraint_accepted': bool(constraint_ok)}
 )PY";
 
+const char reserve_cells_procedure[] = R"PY(
+import mine
+
+db = mine.GetActiveDbDatabase()
+model = db.getBlockModel()
+if not model.getConnect():
+    raise ValueError('no active block model')
+cells = mine.ListBlocks(model, True)
+if not 0 < cells.size() <= 400000:
+    raise ValueError('block count invalid')
+rows = []
+for i in xrange(cells.size()):
+    size, center = cells.getBlockSize(i), cells.getBlockCenter(i)
+    rows.append([center.x, center.y, center.z, size.x, size.y, size.z,
+                 cells.getBlockValueAt(i, 'TFe'), cells.getBlockValueAt(i, u'\u6bd4\u91cd'.encode('mbcs')),
+                 cells.getBlockStringAt(i, u'\u7c7b\u578b'.encode('mbcs'), 0).decode('mbcs', 'replace')])
+report = {'schema': 'dmine-reserve-cells/v1', 'rows': rows}
+)PY";
+
 const char save_strings_procedure[] = R"PY(
 import mine
 from mine_enum import EntityType
@@ -388,6 +540,57 @@ for object_id in sorted(selected):
 saved = mine.pyFileSave(target.encode('mbcs')).writeFile(db, objects)
 report = {'schema': 'dmine-topic-strings/v1', 'entity_count': objects.size(),
           'entity_type': min(types), 'saved': bool(saved) and os.path.isfile(target)}
+)PY";
+
+const char active_procedure[] = R"PY(
+import mine
+from mine_enum import EntityType
+
+db = mine.GetActiveDbDatabase()
+records = {}
+objects = mine.ListDb()
+for kind in sorted(set(value for key, value in vars(EntityType).items()
+                       if key.startswith('k') and isinstance(value, (int, long)))):
+    entities = mine.ViewportEntityIter(db, kind)
+    if entities.size() > 100000:
+        raise ValueError('active drawing exceeds entity limit')
+    for i in xrange(entities.size()):
+        obj = entities.at(i)
+        identity = obj.GetObjectID()
+        if identity in records:
+            continue
+        records[identity] = obj
+        objects.push_back(obj)
+
+suffix = os.path.splitext(output_path)[1].lower()
+if suffix == '.json':
+    model = db.getBlockModel()
+    connected = model.getConnect()
+    drillholes = db.getDrillHoleManage()
+    paper = db.getPaperLayoutManager()
+    fields = [{'name': model.getAttriNameAt(i).decode('mbcs'), 'type': model.getAttriTypeAt(i)}
+              for i in xrange(model.getAttriCount())] if connected else []
+    report = {'schema': 'dmine-active-entities/v1', 'entities': [
+        {'id': str(identity), 'type': int(obj.GetType()), 'class': obj.GetName().decode('mbcs', 'replace')}
+        for identity, obj in sorted(records.items())],
+        'block_model': {'connected': bool(connected), 'fields': fields},
+        'drillhole_databases': drillholes.getCount() if drillholes is not None else 0,
+        'paper_layouts': paper.getLayoutCount() if paper is not None else 0}
+else:
+    target = output_path
+    output_path += u'.json'
+    if os.path.lexists(target) or os.path.lexists(output_path):
+        raise ValueError('active drawing output already exists')
+    if suffix == '.blk':
+        model = db.getBlockModel()
+        saved = model.getConnect() and model.write3DMineBlkFile(target.encode('mbcs'))
+    elif suffix == '.dxf':
+        saved = mine.pyFileSaveCad(target.encode('mbcs')).writeFile(db, objects)
+    else:
+        saved = mine.pyFileSave(target.encode('mbcs')).writeFile(db, objects)
+    if not saved or not os.path.isfile(target) or not os.path.getsize(target):
+        raise ValueError('vendor did not write the drawing')
+    report = {'schema': 'dmine-active-export/v1', 'entities': objects.size(), 'bytes': os.path.getsize(target)}
 )PY";
 
 const char report_footer[] = R"PY(
@@ -445,6 +648,13 @@ const char* topic_command(const char* name) {
     return nullptr;
 }
 
+const CommandEntry* lookup_command(const char* key) {
+    if (strnlen_s(key, 64) == 64) return nullptr;
+    for (const auto& entry : command_entries)
+        if (strcmp(key, entry.key) == 0) return &entry;
+    return nullptr;
+}
+
 bool physical_file(const wchar_t* path) {
     auto attributes = GetFileAttributesW(path);
     return attributes != INVALID_FILE_ATTRIBUTES && !(attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT));
@@ -477,13 +687,25 @@ Status execute(Job* job, uint32_t& flags) {
         vendor_text = topic_command(request.argument);
         if (!vendor_text) return Invalid;
     }
+    if (request.action == RunCommand) {
+        const auto* entry = lookup_command(request.argument);
+        if (!entry) return Invalid;
+        if (entry->restricted) return PolicyRestricted;
+        vendor_text = entry->command;
+    }
     if (request.action == Open || request.action == Capture || request.action == SolidGeometry ||
-        request.action == TopicGeometry || request.action == BlockReport || request.action == SaveTopicStrings) {
+        request.action == TopicGeometry || request.action == BlockReport || request.action == SaveTopicStrings ||
+        request.action == Inventory || request.action == SaveActive || request.action == DirectReserves ||
+        request.action == ReserveCells) {
         if (!work_file(request.argument, path)) return Invalid;
         auto extension = wcsrchr(path, L'.');
         if (!extension) return Invalid;
         if (request.action == Capture) {
             if (_wcsicmp(extension, L".bmp") != 0) return Invalid;
+        } else if (request.action == SaveActive) {
+            if (_wcsicmp(extension, L".3dm") != 0 && _wcsicmp(extension, L".3ds") != 0 &&
+                _wcsicmp(extension, L".dxf") != 0 && _wcsicmp(extension, L".blk") != 0) return Invalid;
+            if (GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES) return Invalid;
         } else if (request.action != Open) {
             if (_wcsicmp(extension, L".json") != 0) return Invalid;
             if (request.action == BlockReport) {
@@ -502,7 +724,9 @@ Status execute(Job* job, uint32_t& flags) {
     if (request.action != Open && request.action != Capture && request.action != ZoomBack &&
         request.action != ShortZoom && request.action != TestModal && request.action != FitWorld &&
         request.action != SolidGeometry && request.action != TopicCommand &&
-        request.action != TopicGeometry && request.action != BlockReport && request.action != SaveTopicStrings) return Unsupported;
+        request.action != TopicGeometry && request.action != BlockReport && request.action != SaveTopicStrings &&
+        request.action != RunCommand && request.action != Inventory && request.action != SaveActive &&
+        request.action != DirectReserves && request.action != ReserveCells) return Unsupported;
     AcquireSRWLockExclusive(&state);
     ++revision;
     ReleaseSRWLockExclusive(&state);
@@ -528,6 +752,12 @@ Status execute(Job* job, uint32_t& flags) {
         status = export_report(path, block_report_procedure);
     } else if (request.action == SaveTopicStrings) {
         status = export_report(path, save_strings_procedure);
+    } else if (request.action == SaveActive || request.action == Inventory) {
+        status = export_report(path, active_procedure);
+    } else if (request.action == DirectReserves) {
+        status = direct_reserves(path, flags) ? Ok : Failed;
+    } else if (request.action == ReserveCells) {
+        status = export_report(path, reserve_cells_procedure);
     } else {
         // CString's sole instance field is its VC10-owned character pointer.
         // By-value RunCommand owns destruction. OpenFile borrows the string.
@@ -537,7 +767,7 @@ Status execute(Job* job, uint32_t& flags) {
         if (request.action == Open) {
             open_file(&legacy, get_database());
             destroy_string(&legacy);
-        } else if (request.action == ZoomBack || request.action == TopicCommand) {
+        } else if (request.action == ZoomBack || request.action == TopicCommand || request.action == RunCommand) {
             command(&legacy);
         } else {
             short_command(&legacy);

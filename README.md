@@ -1,8 +1,8 @@
-# 3DMine Agent 1.0.0
+# 3DMine Agent 1.1.0
 
-3DMine Agent provides a read-only mining audit and a capability-bound Python
-SDK for 3DMine 2017.5. It runs native commands in an owned VisualMine session
-on a private Windows desktop. [简体中文](README.zh-CN.md)
+3DMine Agent provides independent mining audits and capability-bound native
+automation for 3DMine 2017.5. It operates an owned VisualMine session on a
+private Windows desktop. [简体中文](README.zh-CN.md)
 
 ## Install and qualify
 
@@ -26,7 +26,7 @@ checks the local demo and CHM inputs, builds the FTS5 catalog and native
 components, then runs Doctor. `stage_wave2_topics.py` prepares the additional
 licensed sample copies for the Wave 2 native/topic tests. The installer checks
 existing demo copies against frozen hashes and checks the 231-page extraction.
-The 120-case
+The 127-case
 benchmark and the IQ/OQ/PQ check use those local binaries and files.
 For a host whose Python dependencies are installed only in `.venv`, use
 `.venv\Scripts\python.exe` in place of `py -3.12` in these commands.
@@ -38,12 +38,14 @@ For a host whose Python dependencies are installed only in `.venv`, use
 .venv\Scripts\dmine-cli --json repl
 .venv\Scripts\dmine-mcp --transport stdio --profile hybrid
 .venv\Scripts\dmine-mcp --transport streamable-http --port 8765
+.venv\Scripts\dmine-cli --native --json repl
+.venv\Scripts\dmine-mcp --native --transport stdio --profile hybrid
 ```
 
 The REPL accepts one JSON object per line with `tool` and `arguments`.
 HTTP binds loopback at `http://127.0.0.1:8765/mcp` and enforces same-origin
-Host/Origin checks. The default stdio hybrid profile lists **22** tools
-in **21,835 bytes**. Compact and code modes offer 15 and 4 tools.
+Host/Origin checks. The hybrid profile lists 22 tools below a 22,000-byte
+JSON-RPC budget. Compact and code modes offer 15 and 4 tools.
 
 ```python
 from dmine_agent.sdk import MineClient
@@ -56,9 +58,12 @@ result = client.run(plan)
 trace = client.workspace.traces.export()
 ```
 
-The default MCP launcher exposes the headless workspace. The SDK accepts
-explicit executors for the protected ABI bridge, isolated Py2.7 runtime and
-same-desktop UIA/MSAA probe. The compiler derives routes from the instrumented
+The default launcher exposes the headless workspace. Set `DMINE_NATIVE_RUNTIME=1`,
+pass `--native`, or use `with Workspace.native() as workspace` to enable L1,
+L2 and L3. Native operations include `bridge.command@1`, `bridge.inventory@1`,
+`bridge.export@1`, `bridge.block_reserves@1`, `py27.exec@1`, `ui.observe@1` and
+`ui.act@1`. Use the latest observation for each write and declare any expected modal.
+The compiler derives routes from the instrumented
 registry, then checks capability scope, generation, input types and ordered
 dependencies. It requests missing information before dispatch. Each plan
 reports lowering, cache keys and reuse. A failed plan discards staged
@@ -68,7 +73,21 @@ results and records compensation for its owned native session.
 
 - FTS5 covers 753 live commands, 27 comment-only identifiers, 37 alias
   bindings, 96 statically discovered classes, 59 enums and 231 CHM pages.
-  The live Py2.7 probe observes 98 exposed classes.
+  The live Py2.7 probe observes 98 exposed classes. Restricted commands
+  are marked `POLICY_RESTRICTED_DISCOVERY_ONLY` in the reachability ledger.
+- The direct VC10 reserves report reproduced across fresh processes and matched
+  an independent centre-point block calculation for volume, ore mass and metal.
+  [ABI and measured results](docs/adr/ADR-011.md)
+- Private-desktop runs verified 30 recomputed ventilation branches with zero net
+  boundary flow and read back 327 existing engineering polylines. Two native
+  development reports and independent readbacks of their 19 branches linked the
+  January and February start dates to monthly advance of 27 m and 24 m in their
+  respective first months. Both reports total 8,951.15 m³ of development.
+- `PitOptimise` produced a new `.3dm` export with ten surfaces. A fresh process
+  reproduced the ten meshes. The optimum floor is 60 m and its maximum triangle
+  inclination is 82.35°. L0 integrated 35,609,299.94 m³ of net cut against the
+  original terrain, within 0.4465% of the native block report.
+  [Native receipts](docs/DMINE_BENCH_V1.md#separate-native-workflow-receipts--原生专题回执)
 - L0 audits MDB drillholes with minimum-curvature traces and intervals,
   checks mesh topology and volume, validates CRS and DXF units, and supports
   kriging, block audits and reserve arithmetic with declared SG and grades.
@@ -79,8 +98,7 @@ results and records compensation for its owned native session.
   plaintext, ArcGIS GeoJSON/WKT and drillhole tables, CorelDRAW SVG/DXF,
   and WPS audit tables. Test receipts preserve nine facets with 0 m drift.
   [Exchange profiles](docs/GEO_ICD_V2.md)
-- OQ records **120/120** passing benchmark cases in **69.219 s** with an overall Wilson
-  95% interval of **96.8981%–100%**. PQ verifies two native solids against
+- OQ checks all 127 cases and computes a Wilson 95% interval. PQ verifies two native solids against
   independent mesh volumes and checks block-volume conservation and
   native viewport artifacts. [Measured benchmark](docs/DMINE_BENCH_V1.md)
 
@@ -94,5 +112,5 @@ geological and professional evidence.
 The release includes [Agent Skill](packaging/skill/SKILL.md),
 [MCPB manifest](packaging/mcpb/manifest.json), [SPDX SBOM](packaging/sbom.spdx.json)
 and [architecture decisions](docs/adr/README.md). The build command creates
-`.wave3/3dmine-agent-1.0.0.mcpb`. Use the generated bundle with the installed
+`.wave4/3dmine-agent-1.1.0.mcpb`. Use the generated bundle with the installed
 Python environment, local catalog and samples.

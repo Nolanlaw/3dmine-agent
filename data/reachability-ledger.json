@@ -3158,9 +3158,9 @@
     {
       "key": "AppServerM10Ext::CancelDesignMode",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3180,9 +3180,9 @@
     {
       "key": "AppServerM10Ext::ChargeHole",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3202,9 +3202,9 @@
     {
       "key": "AppServerM10Ext::CopyRingHoles",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "地下(^U) 中深孔爆破 复制炮孔"
       ],
@@ -3216,9 +3216,9 @@
     {
       "key": "AppServerM10Ext::CreareArc3By3HPoint",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3238,9 +3238,9 @@
     {
       "key": "AppServerM10Ext::CreateBlastLayout",
       "kind": "command",
-      "route": "INTERACTIVE_OR_HUMAN",
-      "status": "REQUIRES_HUMAN_OR_LICENSE",
-      "basis": "Vendor input or feature prerequisites require review",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3260,9 +3260,9 @@
     {
       "key": "AppServerM10Ext::CreateHoleBoundary",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3282,9 +3282,9 @@
     {
       "key": "AppServerM10Ext::CreateMinedStopeBoundary",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3304,9 +3304,9 @@
     {
       "key": "AppServerM10Ext::CreateParallelHole",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3326,9 +3326,9 @@
     {
       "key": "AppServerM10Ext::CreateRingBlastCell",
       "kind": "command",
-      "route": "INTERACTIVE_OR_HUMAN",
-      "status": "REQUIRES_HUMAN_OR_LICENSE",
-      "basis": "Vendor input or feature prerequisites require review",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3348,9 +3348,9 @@
     {
       "key": "AppServerM10Ext::CreateRingHole",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3370,9 +3370,9 @@
     {
       "key": "AppServerM10Ext::CreateRingHole2",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "地下(^U) 中深孔爆破 布置双钻机扇形孔"
       ],
@@ -3384,9 +3384,9 @@
     {
       "key": "AppServerM10Ext::CreateSingleHole",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3406,9 +3406,9 @@
     {
       "key": "AppServerM10Ext::CreateStopeSolid",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3428,9 +3428,9 @@
     {
       "key": "AppServerM10Ext::CreateVerticalPointByHeight",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3450,9 +3450,9 @@
     {
       "key": "AppServerM10Ext::CutBlastCellSolid",
       "kind": "command",
-      "route": "INTERACTIVE_OR_HUMAN",
-      "status": "REQUIRES_HUMAN_OR_LICENSE",
-      "basis": "Vendor input or feature prerequisites require review",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3472,9 +3472,9 @@
     {
       "key": "AppServerM10Ext::DefineMineDate",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3494,9 +3494,9 @@
     {
       "key": "AppServerM10Ext::DefineRigPosition",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3516,9 +3516,9 @@
     {
       "key": "AppServerM10Ext::DesignMode",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3538,9 +3538,9 @@
     {
       "key": "AppServerM10Ext::DisplayRingHole",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3560,9 +3560,9 @@
     {
       "key": "AppServerM10Ext::DrawVShap",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3582,9 +3582,9 @@
     {
       "key": "AppServerM10Ext::ModifyHole",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3604,9 +3604,9 @@
     {
       "key": "AppServerM10Ext::PlaneReport",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3626,9 +3626,9 @@
     {
       "key": "AppServerM10Ext::PlotBlastCell",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3648,9 +3648,9 @@
     {
       "key": "AppServerM10Ext::ReportGrade",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3670,9 +3670,9 @@
     {
       "key": "AppServerM10Ext::ReportHoleToExcel",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3692,9 +3692,9 @@
     {
       "key": "AppServerM10Ext::SetStopeOffsetDist",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "地下(^U) 中深孔爆破 辅助工具 边界收缩"
       ],
@@ -3706,9 +3706,9 @@
     {
       "key": "AppServerM10Ext::Setup",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -4186,8 +4186,8 @@
       "key": "AppServerM14::PitOptimise",
       "kind": "command",
       "route": "L1",
-      "status": "INTERACTIVE_ONLY",
-      "basis": "Native command reached a parameter dialog",
+      "status": "VERIFIED_LIVE",
+      "basis": "Native solve, exported mesh, and independent terrain reconciliation",
       "labels": [
         "露天 优化",
         "露天(^O) 境界优化",
@@ -4204,15 +4204,53 @@
         "common/cui/3dmine_profile_chinese/02_地勘界面/toobar_default.xml"
       ],
       "live_evidence": {
-        "bridge_status": "MODAL_INTERCEPTED",
-        "bridge_return_code": 4,
-        "title": "露天境界优化",
-        "controls": [
-          "露天境界坡度",
-          "导入参数",
-          "运行"
+        "report": ".wave4/topics/7519cf8f/7519cf8f-pit-report.txt",
+        "native_volume_m3": 35769000.0,
+        "native_floor_m": 60.0,
+        "models_reported": 9,
+        "model_status": "MODEL_REOPENED_AND_RECONCILED",
+        "model": ".wave4/topics/7519cf8f/7519cf8f-pit-shells.3dm",
+        "model_sha256": "b537dc0e8b061cfa71769966154c688383d5b7eadcd19c63bca439945a90d824",
+        "pids": [
+          52364,
+          16484
         ],
-        "status": "INTERACTIVE_ONLY"
+        "surface_count": 10,
+        "optimum_geometry": {
+          "vertices": 21888,
+          "triangles": 35750,
+          "closed": false,
+          "boundary_edges": 312,
+          "non_manifold_edges": 0,
+          "xyz_bounds": [
+            [
+              1940.0,
+              4620.0,
+              59.99999999999999
+            ],
+            [
+              2670.0,
+              5330.0,
+              380.0
+            ]
+          ],
+          "area_m2": 520697.6302029261,
+          "elevation_m": [
+            59.99999999999999,
+            380.0
+          ],
+          "max_face_inclination_deg": 82.35080985161959,
+          "native_volume_m3": null,
+          "independent_volume_m3": null,
+          "volume_relative_residual": null,
+          "source_layer": "优化境界",
+          "reopened_layer": "7519cf8f-pit-reopen-7519cf8f-pit-shells",
+          "mesh_sha256": "6302c7b215bffc436ddb577a82e747b80b0e92f016d1f3f2c2b1da376ee5fcea",
+          "footprint_m2": 354400.0,
+          "terrain_referenced_net_cut_m3": 35609299.93956493,
+          "report_volume_relative_difference": 0.0044647616772923926
+        },
+        "source": ".wave4/topics/7519cf8f/result.json"
       }
     },
     {
@@ -4584,8 +4622,8 @@
       "key": "AppServerM16::SchedularSetup",
       "kind": "command",
       "route": "L1",
-      "status": "INTERACTIVE_ONLY",
-      "basis": "Native command reached a parameter dialog",
+      "status": "VERIFIED_LIVE",
+      "basis": "Date set and confirmed on the private desktop",
       "labels": [
         "地下 采掘计划",
         "地下(^U) 采掘计划 定义排产日期"
@@ -4598,22 +4636,54 @@
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml"
       ],
       "live_evidence": {
-        "bridge_status": "MODAL_INTERCEPTED",
-        "bridge_return_code": 4,
-        "title": "排产参数",
-        "controls": [
-          "排产开始日期",
-          "确定"
-        ],
-        "status": "INTERACTIVE_ONLY"
+        "confirmed_date": "2010-02-01",
+        "branch_count": 19,
+        "length_m": 1662.1878247960205,
+        "report": "OK",
+        "source": ".wave4/topics/7519cf8f/result.json",
+        "dated_production_quantities_verified": true,
+        "plans": [
+          {
+            "start_date": "2010-01-01",
+            "finish_date": "2013-01-10",
+            "duration_days": 1105,
+            "peak_active_branches": 5,
+            "native_volume_m3": 8951.15,
+            "first_month": {
+              "from": "2010-01-01",
+              "until": "2010-02-01",
+              "length_m": 27.0,
+              "allocated_volume_m3": 145.39936245150784
+            },
+            "report": ".wave4/topics/7519cf8f/7519cf8f-schedule-2010-01-01.txt",
+            "report_sha256": "0dac925f932d17adef93adf85b570497561c09f389189670d8b97de4eccd3a21",
+            "reopen_pid": 43508
+          },
+          {
+            "start_date": "2010-02-01",
+            "finish_date": "2013-02-10",
+            "duration_days": 1105,
+            "peak_active_branches": 5,
+            "native_volume_m3": 8951.15,
+            "first_month": {
+              "from": "2010-02-01",
+              "until": "2010-03-01",
+              "length_m": 24.0,
+              "allocated_volume_m3": 129.24387773467362
+            },
+            "report": ".wave4/topics/7519cf8f/7519cf8f-schedule-2010-02-01.txt",
+            "report_sha256": "e9f8270885bf791ec97572006c5a4df140c68e3776c953af4e2c0ca824355a73",
+            "reopen_pid": 36236
+          }
+        ]
       }
     },
     {
       "key": "AppServerM16::UgSchedularReport",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "L1",
+      "status": "VERIFIED_LIVE",
+      "basis": "Dated native reports, exported branches, and independent readback",
       "labels": [
         "地下 采掘计划",
         "地下(^U) 采掘计划 报告"
@@ -4624,7 +4694,49 @@
         "common/cui/3dmine_profile_chinese/01_煤炭界面/menu_default.xml",
         "common/cui/3dmine_profile_chinese/01_煤炭界面/ribbon_default.xml",
         "common/cui/3dmine_profile_chinese/02_地勘界面/ribbon_default.xml"
-      ]
+      ],
+      "live_evidence": {
+        "confirmed_date": "2010-02-01",
+        "branch_count": 19,
+        "length_m": 1662.1878247960205,
+        "report": "OK",
+        "source": ".wave4/topics/7519cf8f/result.json",
+        "dated_production_quantities_verified": true,
+        "plans": [
+          {
+            "start_date": "2010-01-01",
+            "finish_date": "2013-01-10",
+            "duration_days": 1105,
+            "peak_active_branches": 5,
+            "native_volume_m3": 8951.15,
+            "first_month": {
+              "from": "2010-01-01",
+              "until": "2010-02-01",
+              "length_m": 27.0,
+              "allocated_volume_m3": 145.39936245150784
+            },
+            "report": ".wave4/topics/7519cf8f/7519cf8f-schedule-2010-01-01.txt",
+            "report_sha256": "0dac925f932d17adef93adf85b570497561c09f389189670d8b97de4eccd3a21",
+            "reopen_pid": 43508
+          },
+          {
+            "start_date": "2010-02-01",
+            "finish_date": "2013-02-10",
+            "duration_days": 1105,
+            "peak_active_branches": 5,
+            "native_volume_m3": 8951.15,
+            "first_month": {
+              "from": "2010-02-01",
+              "until": "2010-03-01",
+              "length_m": 24.0,
+              "allocated_volume_m3": 129.24387773467362
+            },
+            "report": ".wave4/topics/7519cf8f/7519cf8f-schedule-2010-02-01.txt",
+            "report_sha256": "e9f8270885bf791ec97572006c5a4df140c68e3776c953af4e2c0ca824355a73",
+            "reopen_pid": 36236
+          }
+        ]
+      }
     },
     {
       "key": "AppServerM17::AppendObjectToDWG",
@@ -4984,9 +5096,9 @@
     {
       "key": "AppServerM18::BlastAnimation",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 动画模拟",
@@ -5006,9 +5118,9 @@
     {
       "key": "AppServerM18::BlastCharge",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 设计装药",
@@ -5028,9 +5140,9 @@
     {
       "key": "AppServerM18::BlastChargeSetup",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 装药参数",
@@ -5050,9 +5162,9 @@
     {
       "key": "AppServerM18::BlastContoure",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 绘制等时线",
@@ -5072,9 +5184,9 @@
     {
       "key": "AppServerM18::BlastCopyCharge",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 复制装药",
@@ -5094,9 +5206,9 @@
     {
       "key": "AppServerM18::BlastFireSource",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 设置起爆点",
@@ -5116,9 +5228,9 @@
     {
       "key": "AppServerM18::BlastHoleRenumber",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 重新编号",
@@ -5138,9 +5250,9 @@
     {
       "key": "AppServerM18::BlastHoleSetup",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 布孔参数",
@@ -5160,9 +5272,9 @@
     {
       "key": "AppServerM18::BlastImportHole",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 导入实测孔",
@@ -5182,9 +5294,9 @@
     {
       "key": "AppServerM18::BlastMoveDirect",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 抛掷方向",
@@ -5204,9 +5316,9 @@
     {
       "key": "AppServerM18::BlastReport",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 报告",
@@ -5226,9 +5338,9 @@
     {
       "key": "AppServerM18::BlastTie",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 连接起爆网络",
@@ -5248,9 +5360,9 @@
     {
       "key": "AppServerM18::BlastTimeEnvelope",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 起爆时间分析",
@@ -5270,9 +5382,9 @@
     {
       "key": "AppServerM18::CreateHoleAlongString",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 沿线布孔",
@@ -5292,9 +5404,9 @@
     {
       "key": "AppServerM18::CreateManyHole",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 布置多孔",
@@ -5314,9 +5426,9 @@
     {
       "key": "AppServerM18::CreateSingleHole",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 布置单孔",
@@ -5336,9 +5448,9 @@
     {
       "key": "AppServerM18::DeleteBlastHole",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 删除爆孔",
@@ -5358,9 +5470,9 @@
     {
       "key": "AppServerM18::DisplayBlastInfo",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 爆破设计",
         "露天(^O) 爆破设计 显示隐藏",
@@ -14888,9 +15000,9 @@
     {
       "key": "AppServerM8::PitBlastOreShap",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 岩粉数据库",
         "露天(^O) 岩粉数据库 爆区矿体形态",
@@ -14910,9 +15022,9 @@
     {
       "key": "AppServerM8::PitBlastVoronoiPlot",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 岩粉数据库",
         "露天(^O) 岩粉数据库 爆区Voronoi图",
@@ -14932,9 +15044,9 @@
     {
       "key": "AppServerM8::PitIBlastDatabaseGradeGrid",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 岩粉数据库",
         "露天(^O) 岩粉数据库 爆区网格图",
@@ -14954,9 +15066,9 @@
     {
       "key": "AppServerM8::PitIBlastDatabaseImportData",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 岩粉数据库",
         "露天(^O) 岩粉数据库 导入数据",
@@ -14976,9 +15088,9 @@
     {
       "key": "AppServerM8::PitIBlastDatabaseNew",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 岩粉数据库",
         "露天(^O) 岩粉数据库 建立数据库",
@@ -14998,9 +15110,9 @@
     {
       "key": "AppServerM8::PitIBlastDatabasePlotting",
       "kind": "command",
-      "route": "L3",
-      "status": "STATICALLY_MAPPED",
-      "basis": "CUI control annotation",
+      "route": "DISCOVERY_ONLY",
+      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
+      "basis": "Excluded from native command execution",
       "labels": [
         "露天 岩粉数据库",
         "露天(^O) 岩粉数据库 爆孔柱状图",
@@ -17417,6 +17529,181 @@
         "status": "INTERACTIVE_ONLY"
       },
       "scope": "Native BlocksReport and independent aggregation of selected cell volumes."
+    }
+  },
+  "wave4_evidence": {
+    "reserves": {
+      "volume_m3": 10680500.0,
+      "ore_tonnes": 25092375.0,
+      "other_tonnes": 4201200.074195862,
+      "metal_tonnes": 13063837.60299921,
+      "grade_percent": 52.06297770936076,
+      "relative_residuals": {
+        "volume_m3": 0.0,
+        "ore_tonnes": 0.0,
+        "metal_tonnes": 0.0
+      },
+      "pids": [
+        53980,
+        53732
+      ],
+      "source": ".wave4/reserves/6929eaea/result.json"
+    },
+    "schedule": {
+      "confirmed_date": "2010-02-01",
+      "branch_count": 19,
+      "length_m": 1662.1878247960205,
+      "report": "OK",
+      "source": ".wave4/topics/7519cf8f/result.json",
+      "dated_production_quantities_verified": true,
+      "plans": [
+        {
+          "start_date": "2010-01-01",
+          "finish_date": "2013-01-10",
+          "duration_days": 1105,
+          "peak_active_branches": 5,
+          "native_volume_m3": 8951.15,
+          "first_month": {
+            "from": "2010-01-01",
+            "until": "2010-02-01",
+            "length_m": 27.0,
+            "allocated_volume_m3": 145.39936245150784
+          },
+          "report": ".wave4/topics/7519cf8f/7519cf8f-schedule-2010-01-01.txt",
+          "report_sha256": "0dac925f932d17adef93adf85b570497561c09f389189670d8b97de4eccd3a21",
+          "reopen_pid": 43508
+        },
+        {
+          "start_date": "2010-02-01",
+          "finish_date": "2013-02-10",
+          "duration_days": 1105,
+          "peak_active_branches": 5,
+          "native_volume_m3": 8951.15,
+          "first_month": {
+            "from": "2010-02-01",
+            "until": "2010-03-01",
+            "length_m": 24.0,
+            "allocated_volume_m3": 129.24387773467362
+          },
+          "report": ".wave4/topics/7519cf8f/7519cf8f-schedule-2010-02-01.txt",
+          "report_sha256": "e9f8270885bf791ec97572006c5a4df140c68e3776c953af4e2c0ca824355a73",
+          "reopen_pid": 36236
+        }
+      ]
+    },
+    "ventilation": {
+      "branch_count": 30,
+      "node_count": 22,
+      "boundary_nodes": 3,
+      "unmarked_terminal_nodes": 0,
+      "nonzero_flow_branches": 30,
+      "endpoint_tolerance_m": 0.002,
+      "merged_endpoint_groups": 1,
+      "max_internal_residual_m3_s": 0.0,
+      "net_boundary_flow_m3_s": 0.0,
+      "pids": [
+        51764,
+        18484
+      ],
+      "source": ".wave4/topics/7519cf8f/result.json"
+    },
+    "geometry": {
+      "tunnel_surfaces": 3,
+      "orebody_surfaces": 15,
+      "existing_lines": 327,
+      "alignment_audit": {
+        "polylines": 327,
+        "segments": 1260,
+        "alignment_length_m": 6332.889119922602,
+        "xyz_bounds": [
+          [
+            999906210.694,
+            999904067.28,
+            475.0
+          ],
+          [
+            999906344.574,
+            999904221.345,
+            479.627
+          ]
+        ],
+        "transverse_boundary_intersections": 0,
+        "degenerate_polylines": 0
+      },
+      "source": ".wave4/topics/7519cf8f/result.json"
+    },
+    "pit": {
+      "report": ".wave4/topics/7519cf8f/7519cf8f-pit-report.txt",
+      "native_volume_m3": 35769000.0,
+      "native_floor_m": 60.0,
+      "models_reported": 9,
+      "model_status": "MODEL_REOPENED_AND_RECONCILED",
+      "model": ".wave4/topics/7519cf8f/7519cf8f-pit-shells.3dm",
+      "model_sha256": "b537dc0e8b061cfa71769966154c688383d5b7eadcd19c63bca439945a90d824",
+      "pids": [
+        52364,
+        16484
+      ],
+      "surface_count": 10,
+      "optimum_geometry": {
+        "vertices": 21888,
+        "triangles": 35750,
+        "closed": false,
+        "boundary_edges": 312,
+        "non_manifold_edges": 0,
+        "xyz_bounds": [
+          [
+            1940.0,
+            4620.0,
+            59.99999999999999
+          ],
+          [
+            2670.0,
+            5330.0,
+            380.0
+          ]
+        ],
+        "area_m2": 520697.6302029261,
+        "elevation_m": [
+          59.99999999999999,
+          380.0
+        ],
+        "max_face_inclination_deg": 82.35080985161959,
+        "native_volume_m3": null,
+        "independent_volume_m3": null,
+        "volume_relative_residual": null,
+        "source_layer": "优化境界",
+        "reopened_layer": "7519cf8f-pit-reopen-7519cf8f-pit-shells",
+        "mesh_sha256": "6302c7b215bffc436ddb577a82e747b80b0e92f016d1f3f2c2b1da376ee5fcea",
+        "footprint_m2": 354400.0,
+        "terrain_referenced_net_cut_m3": 35609299.93956493,
+        "report_volume_relative_difference": 0.0044647616772923926
+      },
+      "source": ".wave4/topics/7519cf8f/result.json"
+    },
+    "native_active_document": {
+      "schema": "dmine-active-entities/v1",
+      "source": ".shadow-runtime/2017.5-a94f680da992449c-runtime-wave4-pit-probe-f9d436819843/work/9884b083a44cab3e235de9e5d298dd340b17d571.json",
+      "entities": 62652,
+      "block_model": {
+        "fields": [
+          {
+            "type": 2,
+            "name": "比重"
+          },
+          {
+            "type": 2,
+            "name": "TFe"
+          },
+          {
+            "type": 4,
+            "name": "岩石类型"
+          }
+        ],
+        "connected": true
+      },
+      "drillhole_databases": 0,
+      "paper_layouts": 2
     }
   }
 }

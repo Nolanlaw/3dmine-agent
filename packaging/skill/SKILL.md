@@ -10,4 +10,19 @@ description: Audit 3DMine 2017.5 mining data, compile capability-bound MinePlan 
 3. Call `dmine_plan_run` and inspect the status and outputs. Reconcile an unknown native outcome by its dispatch ID before attempting another dispatch. A stale UI tree revision requires a fresh observation.
 4. Keep coordinate units, axis order and EPSG explicit. Use the independent consumer CRS and sidecar hash for geo-icd/v2. Check the returned consumption receipt before using geometry or reported reserves.
 
-The default MCP launcher uses headless tools. Build and configure an owned private desktop through the Python SDK for the opt-in native routes. Refer to the repository README for 3DMine, ODBC, licensed runtime and fixture prerequisites.
+The default MCP launcher uses headless tools. Use `dmine-mcp --native` or
+`dmine-cli --native repl` to enable the bridge, restricted Py2.7 procedures,
+and private desktop. In the SDK use `with Workspace.native() as workspace`.
+
+- Use `bridge.command@1` for a discovered permitted command. Resolve ambiguous
+  aliases with the CUI profile or canonical command key. Treat
+  `POLICY_RESTRICTED_DISCOVERY_ONLY` as a definitive refusal.
+- Use `bridge.inventory@1` to inspect the active drawing and `bridge.export@1`
+  for a new workspace filename. Reopen important products in an independent session.
+- Use `ui.observe@1` then `ui.act@1` for a single control mutation. Match the
+  declared modal and inspect the returned target or window state.
+- Use `py27.exec@1` for the declared vector, polyline, triangle, cuboid and
+  active-document procedures. Use `bridge.block_reserves@1` with a registered
+  closed mesh, density field, category field, ore label and grade field.
+
+See the README for the licensed runtime, Access ODBC and fixture prerequisites.

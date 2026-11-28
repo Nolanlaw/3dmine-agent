@@ -1,9 +1,11 @@
 """Local Python entry point for registered data and capability-bound plans."""
 
 from collections import OrderedDict
+from contextlib import ExitStack
 from copy import deepcopy
 from dataclasses import asdict, dataclass, field
 import json
+import os
 from pathlib import Path
 import re
 from threading import RLock
@@ -44,6 +46,19 @@ OPERATIONS = {
                                      changes_session=True),
     "bridge.fit_world@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION}, {"ui_state": "ui_state"},
                                      changes_session=True),
+    "bridge.command@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION, "command": InputPort("command_name"),
+                                             "profile": InputPort("control_text", required=False),
+                                             "modal": InputPort("control_text", required=False)},
+                                   {"ui_state": "ui_state", "command": "native_command_receipt"}, changes_session=True),
+    "bridge.export@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION, "filename": InputPort("export_name")},
+                                  {"ui_state": "ui_state", "artifact": "native_export"}),
+    "bridge.inventory@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION},
+                                     {"ui_state": "ui_state", "artifact": "native_entity_inventory"}),
+    "bridge.block_reserves@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION,
+                                        "solid_ref": InputPort("mesh", data=True),
+                                        **{name: InputPort("control_text") for name in
+                                           ("density_field", "category_field", "ore_label", "grade_field")}},
+                                       {"ui_state": "ui_state", "artifact": "native_block_reserves"}),
     "bridge.capture@1": Operation(Route.L1, {"ui_tree_revision": _UI_REVISION},
                                 {"ui_state": "ui_state", "artifact": "viewport_artifact"},
                                 optional_outputs=frozenset({"ui_state"})),
@@ -53,15 +68,25 @@ OPERATIONS = {
     "bridge.observe_outcome@1": Operation(Route.L1, {"dispatch_id": InputPort("dispatch_id")}, {}),
     "py27.probe@1": Operation(Route.L2, {}, {"runtime": "py27_runtime"}),
     "py27.point3d@1": Operation(Route.L2, {axis: InputPort("number") for axis in "xyz"}, {"point": "point3d"}),
+    "py27.exec@1": Operation(Route.L2, {"procedure": InputPort("py27_procedure"),
+                                       "ui_tree_revision": InputPort("revision", output_kind="ui_state", required=False)},
+                             {"result": "py27_result", "ui_state": "ui_state"}, optional_outputs=frozenset({"ui_state"})),
     "uia.snapshot@1": Operation(Route.L3, {}, {"ui_state": "ui_state", "tree": "ui_tree"}),
+    "ui.observe@1": Operation(Route.L3, {}, {"ui_state": "ui_state", "tree": "ui_tree"}),
+    "ui.act@1": Operation(Route.L3, {"ui_tree_revision": _UI_REVISION, "action": InputPort("ui_action"),
+                                    "parameter_ref": InputPort("parameters", data=True, required=False)},
+                          {"ui_state": "ui_state", "action": "ui_action_receipt"}, changes_session=True),
 }
 
 DEFAULT_DIRECTORY = PROJECT / ".wave1/demo"
 DEFAULT_CATALOG = PROJECT / ".wave1/catalog.sqlite"
+NATIVE_BRIDGE = PROJECT / "native/Module_99_AgentBridge/build/Module_99_AgentBridge.dll"
+NATIVE_PROBE = PROJECT / "native/DmineUiaProbe/build/DmineUiaProbe.exe"
 ASSET_NAME = re.compile(r"[\w.-]{1,150}")
 SUFFIXES = {"mdb": {".mdb"}, "native": {".blk", ".3dm", ".3ds"},
             "mesh": {".json"}, "block_text": {".txt", ".csv", ".tsv"}, "dxf": {".dxf"},
-            "drawing": {".3dm", ".3ds", ".dxf"}}
+            "parameters": {".opt"},
+            "drawing": {".3dm", ".3ds", ".dxf", ".blk"}}
 
 
 @dataclass(frozen=True)
@@ -92,16 +117,57 @@ class Workspace:
         self._cache = OrderedDict()
         self.traces = TraceBuffer() if trace_buffer is None else trace_buffer
         self._circuits = {route: CircuitBreaker() for route in self._executors if route != Route.L0}
+        self._lifetime = ExitStack()
 
     @classmethod
     def demo(cls, root: Path = DEFAULT_DIRECTORY, *, catalog: Path = DEFAULT_CATALOG):
         workspace = cls(root, catalog=catalog)
-        if workspace.root.is_dir():
-            for entry in sorted(workspace.root.iterdir()):
+        workspace._register_directory()
+        return workspace
+
+    @classmethod
+    def native(cls, root: Path = DEFAULT_DIRECTORY, *, catalog: Path = DEFAULT_CATALOG, name="local",
+               instance=None, shadow: Path | None = None, probe: Path = NATIVE_PROBE):
+        """Own a capability workspace and its fenced native executors until close."""
+        from .executors.native_workspace import NativeProcessPool, UiaExecutor
+        from .executors.py27_sandbox import Py27Sandbox
+        from .shadow_launcher import prepare_shadow
+
+        if os.name != "nt":
+            raise OSError("native VisualMine runtime requires Windows")
+        if shadow is None:
+            if not NATIVE_BRIDGE.is_file() or not probe.is_file():
+                raise FileNotFoundError("build the workspace native bridge and UIA probe")
+            mirror = Path(prepare_shadow()["path"])
+            instance = f"{instance or 'surface'}-{sha256(NATIVE_BRIDGE)[:12]}"
+            shadow = Path(prepare_shadow(binary_mirror=mirror, instance=instance, bridge=NATIVE_BRIDGE,
+                                         enable_py27=True, graphics_device=0)["path"])
+        with ExitStack() as lifetime:
+            pool = lifetime.enter_context(NativeProcessPool({name: shadow}, probe=probe))
+            native = pool.executor(name)
+            workspace = cls(root, catalog=catalog, name=name, executors=(
+                native, Py27Sandbox(shadow, native=native), UiaExecutor(native)))
+            workspace._register_directory(native=True)
+            workspace._lifetime = lifetime.pop_all()
+        return workspace
+
+    def _register_directory(self, *, native=False):
+        if self.root.is_dir():
+            for entry in sorted(self.root.iterdir()):
                 kind = next((kind for kind, suffixes in SUFFIXES.items() if entry.suffix.lower() in suffixes), None)
                 if entry.is_file() and kind and not is_link(entry):
-                    workspace.register(entry.name, kind)
-        return workspace
+                    self.register(entry.name, kind)
+                    if native and kind != "drawing" and entry.suffix.lower() in SUFFIXES["drawing"]:
+                        self.register(entry.name, "drawing")
+
+    def close(self):
+        self._lifetime.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
 
     @property
     def generation(self):
