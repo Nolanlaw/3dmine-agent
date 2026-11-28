@@ -18,6 +18,12 @@ from .headless.crs_guard import SpatialReference
 IDENTIFIER = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,95}")
 OUTPUT = re.compile(r"@([A-Za-z][A-Za-z0-9_-]{0,95})\.([A-Za-z][A-Za-z0-9_-]{0,95})")
 DIGEST = re.compile(r"[a-f0-9]{64}")
+MODELING_INPUTS = MappingProxyType({
+    "workflow.dtm_contour@1": ".3ds",
+    "workflow.section_plot@1": ".3dm",
+    "workflow.tunnel_solid@1": ".3ds",
+    "workflow.pit_bench_road@1": ".3ds",
+})
 
 
 def _json(value):

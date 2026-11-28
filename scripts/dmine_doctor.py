@@ -107,6 +107,9 @@ def main(argv=None):
                                               baseline=args.baseline, report_path=args.bench_report)
         except (OSError, ValueError, KeyError) as exc:
             report["qualification"] = {"ok": False, "error": str(exc)}
+        modeling = report["qualification"].get("PQ", {}).get("modeling_report")
+        if modeling is not None:
+            report["modeling"] = modeling
         atomic_write(QUALIFICATION, (json.dumps(report["qualification"], ensure_ascii=False,
                                                sort_keys=True, indent=2) + "\n").encode("utf-8"))
     valid_surface = (profiles["compact"]["count"] == 15 and profiles["hybrid"]["count"] == 22

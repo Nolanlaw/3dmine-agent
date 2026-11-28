@@ -56,7 +56,7 @@ def main():
     shadow = Path(prepare_shadow(binary_mirror=mirror, instance=f"reserves-{bridge_hash[:12]}",
                                  bridge=BRIDGE, enable_py27=True, graphics_device=0)["path"])
     tag = uuid4().hex[:8]
-    raw = PROJECT / ".wave4" / "reserves" / tag
+    raw = PROJECT / ".wave5" / "wave4-reserves" / tag
     raw.mkdir(parents=True)
     with session(shadow, raw, tag + "-first") as owned:
         first = native_totals(owned)

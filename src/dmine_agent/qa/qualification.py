@@ -8,17 +8,18 @@ from pathlib import Path
 import sys
 
 from .. import __version__
-from ..baseline import BASELINE, PROJECT, sha256
+from ..baseline import BASELINE, PROJECT, WAVE5, is_link, load_baseline, sha256
 from ..interchange import decode_json, digest, json_bytes
 
 
-REPORT = PROJECT / ".wave4/dmine-bench-v1-report.json"
-QUALIFICATION = PROJECT / ".wave4/dmine-iq-oq-pq.json"
+REPORT = PROJECT / ".wave5/dmine-bench-v1-report.json"
+QUALIFICATION = PROJECT / ".wave5/dmine-iq-oq-pq.json"
 VISUAL_EVIDENCE = REPORT.parent / "bench-evidence"
+MODELING_REPORT = WAVE5 / "wave5-modeling-report.json"
 BRIDGE = PROJECT / "native/Module_99_AgentBridge/build/Module_99_AgentBridge.dll"
 PROBE = PROJECT / "native/DmineUiaProbe/build/DmineUiaProbe.exe"
 PY27 = PROJECT / ".shadow-runtime/py27/python.exe"
-TRACKS = {"protocol": 30, "engineering": 60, "adversarial": 30, "wave4": 7}
+TRACKS = {"protocol": 30, "engineering": 60, "adversarial": 30, "wave4": 7, "wave5_modeling": 4}
 CASE_COUNT = sum(TRACKS.values())
 
 
@@ -61,7 +62,8 @@ def statistics(results):
 def suites():
     records = {}
     for track, count in TRACKS.items():
-        path = PROJECT / "benchmarks/suites" / f"{track}_{count}.json"
+        leaf = "wave5_modeling.json" if track == "wave5_modeling" else f"{track}_{count}.json"
+        path = PROJECT / "benchmarks/suites" / leaf
         suite = decode_json(path.read_bytes())
         if (suite["schema"], suite["track"], len(suite["cases"])) != ("3dmine-bench/v1", track, count):
             raise ValueError(f"invalid suite {track}")
@@ -72,13 +74,72 @@ def suites():
     return records
 
 
+def _modeling_artifact(record, folder):
+    path = PROJECT / record["path"]
+    if (not path.resolve().is_relative_to(folder) or is_link(path) or
+            [path.stat().st_size, sha256(path)] != [record["bytes"], record["sha256"]] or not record["bytes"]):
+        raise ValueError("modeling artifact differs from its native receipt")
+    return path
+
+
+def model_acceptance(report_path=MODELING_REPORT):
+    """Read and cross-check the private-desktop acceptance report and its delivered files."""
+    report = open_sealed(decode_json(report_path.read_bytes()))
+    tests = suites()["wave5_modeling"]
+    if (report["schema"] != "dmine-wave5-modeling/v1" or report["bridge_sha256"] != sha256(BRIDGE) or
+            set(report["cases"]) != {case["topic"] for case in tests}):
+        raise ValueError("missing current Wave 5 modeling evidence")
+    baseline = load_baseline()
+    for case in tests:
+        topic = case["topic"]
+        data = report["cases"][topic]
+        fixture, receipt = data["fixture"], data["receipt"]
+        pids = receipt["native_pids"]
+        if (receipt["schema"] != "dmine-modeling/v1" or receipt["inputs"]["operation"] != f"workflow.{topic}@1" or
+                len(pids) != case["sessions"] or len(set(pids)) != len(pids) or
+                any(type(pid) is not int or pid <= 0 for pid in pids)):
+            raise ValueError("Wave 5 workflow lacks independent native sessions")
+        _modeling_artifact(fixture["source"], WAVE5 / "staged")
+        _modeling_artifact(fixture["working"], WAVE5 / "staged")
+        frozen = baseline[fixture["source_relative"]]
+        if (frozen[1:] != [fixture["source"]["bytes"], fixture["source"]["sha256"]] or
+                fixture["working"]["sha256"] != receipt["inputs"]["source_sha256"]):
+            raise ValueError("modeling evidence is not bound to its frozen and working inputs")
+        products = [_modeling_artifact(item, WAVE5 / "modeling") for item in receipt["artifacts"]]
+        if [path.name for path in products] != case["products"] or len({path.parent for path in products}) != 1:
+            raise ValueError("modeling products do not match the benchmark case")
+        raw = products[0].parent
+        if decode_json((raw / "result.json").read_bytes()) != receipt:
+            raise ValueError("native operation receipt differs from the acceptance report")
+        opens = []
+        for path in raw.glob("*-steps.json"):
+            stages = decode_json(path.read_bytes())
+            opens.extend(row for row in stages if "pid" in row and "opened" in row)
+        if sorted(row["pid"] for row in opens) != sorted(pids) or any(
+                not row["desktop"].startswith("WinSta0\\Dmine-") for row in opens):
+            raise ValueError("native workflow phases do not match their owned process identities")
+        for field, expected in case["equals"].items():
+            actual = receipt["l0"]
+            for part in field.split("."):
+                actual = actual[part]
+            if actual != expected:
+                raise ValueError(f"{topic} benchmark field {field} differs")
+        for field, limit in case["maximum"].items():
+            actual = receipt["l0"]
+            for part in field.split("."):
+                actual = actual[part]
+            if not 0 <= actual <= limit:
+                raise ValueError(f"{topic} benchmark field {field} exceeds tolerance")
+    return report
+
+
 def environment(*, baseline=BASELINE, catalog=None, samples=()):
     catalog = PROJECT / ".wave1/catalog.sqlite" if catalog is None else catalog
     tracked = sorted((PROJECT / "src/dmine_agent").rglob("*.py"))
     tracked.extend(sorted((PROJECT / "benchmarks").rglob("*.py")))
     tracked.extend(sorted((PROJECT / "benchmarks/suites").glob("*.json")))
     tracked.extend(PROJECT / "scripts" / name for name in
-                   ("run_wave4_topics.py", "run_wave2_topics.py", "stage_wave2_topics.py"))
+                   ("run_wave4_topics.py", "run_wave2_topics.py", "stage_wave2_topics.py", "run_wave5_modeling.py"))
     evidence = {"host": platform.platform(), "python": platform.python_version(),
                 "python_executable_sha256": sha256(Path(getattr(sys, "_base_executable", sys.executable))),
                 "versions": {name: metadata.version(name) for name in ("mcp", "numpy", "scipy", "shapely", "pyproj", "Pillow")},
@@ -125,6 +186,7 @@ def qualify(installation, shadow, samples, catalog, *, baseline, report_path=REP
         performance = report["performance"]
         visual = report["visual_artifacts"]
         topics = report["topic_artifacts"]
+        modeling = report["modeling_report"]
         if set(topics) != {"pit", "schedule"}:
             raise ValueError("native topic benchmark receipts are incomplete")
         for artifacts, root in ((visual, VISUAL_EVIDENCE), (topics, VISUAL_EVIDENCE / "topics")):
@@ -132,6 +194,9 @@ def qualify(installation, shadow, samples, catalog, *, baseline, report_path=REP
                 path = PROJECT / item["path"]
                 if not path.resolve().is_relative_to(root) or sha256(path) != item["sha256"]:
                     raise ValueError("benchmark artifact fingerprint differs")
+        if PROJECT / modeling["path"] != MODELING_REPORT or sha256(MODELING_REPORT) != modeling["sha256"]:
+            raise ValueError("Wave 5 modeling report fingerprint differs")
+        model_acceptance()
         samples_verified = all(run_environment["samples"].get(key) == value for key, value in samples["sha256"].items())
         ok = (samples["ok"] and samples_verified and performance["solid_count"] == 2
               and 0 <= performance["max_volume_relative_residual"] <= .005
@@ -139,7 +204,7 @@ def qualify(installation, shadow, samples, catalog, *, baseline, report_path=REP
               and bool(visual) and performance["shutdown_verified"])
         pq = seal({"stage": "PQ", "ok": bool(ok), "previous_sha256": oq["sha256"], "bench_sha256": bench_digest,
                    "samples_sha256": samples["sha256"], "elapsed_seconds": report["seconds"], "performance": performance,
-                   "visual_artifacts": visual, "topic_artifacts": topics})
+                   "visual_artifacts": visual, "topic_artifacts": topics, "modeling_report": modeling})
     except (ValueError, OSError, TypeError, KeyError) as exc:
         errors["bench"] = str(exc)
         oq = seal({"stage": "OQ", "ok": False, "previous_sha256": iq["sha256"], "errors": errors})

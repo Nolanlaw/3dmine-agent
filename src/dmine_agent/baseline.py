@@ -7,6 +7,10 @@ import re
 import stat
 
 PROJECT = Path(__file__).resolve().parents[2]
+WAVE5 = PROJECT / ".wave5"
+SHADOW_CACHE = WAVE5 / "runtime"
+LEGACY_SHADOW_CACHE = PROJECT / ".shadow-runtime"
+PY27_HOME = LEGACY_SHADOW_CACHE / "py27"
 INSTALL = Path("E:/3DMine")
 BASELINE = PROJECT / "data/dmine-baseline-2017.5.json"
 

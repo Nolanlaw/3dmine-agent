@@ -1,4 +1,4 @@
-# 3DMine Agent 1.1.0
+# 3DMine Agent 1.2.0
 
 3DMine Agent provides independent mining audits and capability-bound native
 automation for 3DMine 2017.5. It operates an owned VisualMine session on a
@@ -26,7 +26,7 @@ checks the local demo and CHM inputs, builds the FTS5 catalog and native
 components, then runs Doctor. `stage_wave2_topics.py` prepares the additional
 licensed sample copies for the Wave 2 native/topic tests. The installer checks
 existing demo copies against frozen hashes and checks the 231-page extraction.
-The 127-case
+The 131-case
 benchmark and the IQ/OQ/PQ check use those local binaries and files.
 For a host whose Python dependencies are installed only in `.venv`, use
 `.venv\Scripts\python.exe` in place of `py -3.12` in these commands.
@@ -69,6 +69,23 @@ dependencies. It requests missing information before dispatch. Each plan
 reports lowering, cache keys and reuse. A failed plan discards staged
 results and records compensation for its owned native session.
 
+### Native modeling
+
+Register a drawing and pass its `work://drawing/…` reference as `file_ref`
+in a capability-bound plan. The same operation scopes work through the
+native CLI, MCP and Python SDK.
+
+| Plan operation | Input | Verified output |
+| --- | --- | --- |
+| `workflow.dtm_contour@1` | Unconstrained spot elevations in `.3ds` | Native `.3dm` terrain, 2 m contours, and an independent XY triangulation check |
+| `workflow.section_plot@1` | A single orebody `.3dm` | East–west section strings, 300-DPI XZ viewport PNGs, and measured geometry and image differences |
+| `workflow.tunnel_solid@1` | A straight surveyed centreline span in `.3ds` | Native capped tunnel `.3dm` and independent closed-mesh and volume checks |
+| `workflow.pit_bench_road@1` | One closed planar toe in `.3ds` | Fixed-height toe/crest strings, a native bench slope `.3dm`, and a capped bench volume |
+
+Each recipe exports new files and verifies them in fresh private-desktop
+processes. Run `.venv\Scripts\python.exe scripts/run_wave5_modeling.py` to
+reproduce the four frozen examples and publish the report under `.wave5/`.
+
 ## Engineering evidence and exchange
 
 - FTS5 covers 753 live commands, 27 comment-only identifiers, 37 alias
@@ -98,7 +115,7 @@ results and records compensation for its owned native session.
   plaintext, ArcGIS GeoJSON/WKT and drillhole tables, CorelDRAW SVG/DXF,
   and WPS audit tables. Test receipts preserve nine facets with 0 m drift.
   [Exchange profiles](docs/GEO_ICD_V2.md)
-- OQ checks all 127 cases and computes a Wilson 95% interval. PQ verifies two native solids against
+- OQ checks all 131 cases and computes a Wilson 95% interval. PQ verifies two native solids against
   independent mesh volumes and checks block-volume conservation and
   native viewport artifacts. [Measured benchmark](docs/DMINE_BENCH_V1.md)
 
@@ -112,5 +129,5 @@ geological and professional evidence.
 The release includes [Agent Skill](packaging/skill/SKILL.md),
 [MCPB manifest](packaging/mcpb/manifest.json), [SPDX SBOM](packaging/sbom.spdx.json)
 and [architecture decisions](docs/adr/README.md). The build command creates
-`.wave4/3dmine-agent-1.1.0.mcpb`. Use the generated bundle with the installed
+`.wave5/3dmine-agent-1.2.0.mcpb`. Use the generated bundle with the installed
 Python environment, local catalog and samples.

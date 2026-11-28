@@ -3216,9 +3216,9 @@
     {
       "key": "AppServerM10Ext::CreareArc3By3HPoint",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3282,9 +3282,9 @@
     {
       "key": "AppServerM10Ext::CreateMinedStopeBoundary",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3406,9 +3406,9 @@
     {
       "key": "AppServerM10Ext::CreateStopeSolid",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3428,9 +3428,9 @@
     {
       "key": "AppServerM10Ext::CreateVerticalPointByHeight",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3472,9 +3472,9 @@
     {
       "key": "AppServerM10Ext::DefineMineDate",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3560,9 +3560,9 @@
     {
       "key": "AppServerM10Ext::DrawVShap",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3604,9 +3604,9 @@
     {
       "key": "AppServerM10Ext::PlaneReport",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "中深孔爆破",
         "地下 中深孔爆破",
@@ -3692,9 +3692,9 @@
     {
       "key": "AppServerM10Ext::SetStopeOffsetDist",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "地下(^U) 中深孔爆破 辅助工具 边界收缩"
       ],
@@ -15000,9 +15000,9 @@
     {
       "key": "AppServerM8::PitBlastOreShap",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "露天 岩粉数据库",
         "露天(^O) 岩粉数据库 爆区矿体形态",
@@ -15022,9 +15022,9 @@
     {
       "key": "AppServerM8::PitBlastVoronoiPlot",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "露天 岩粉数据库",
         "露天(^O) 岩粉数据库 爆区Voronoi图",
@@ -15044,9 +15044,9 @@
     {
       "key": "AppServerM8::PitIBlastDatabaseGradeGrid",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "露天 岩粉数据库",
         "露天(^O) 岩粉数据库 爆区网格图",
@@ -15066,9 +15066,9 @@
     {
       "key": "AppServerM8::PitIBlastDatabaseImportData",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "露天 岩粉数据库",
         "露天(^O) 岩粉数据库 导入数据",
@@ -15088,9 +15088,9 @@
     {
       "key": "AppServerM8::PitIBlastDatabaseNew",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "露天 岩粉数据库",
         "露天(^O) 岩粉数据库 建立数据库",
@@ -15110,9 +15110,9 @@
     {
       "key": "AppServerM8::PitIBlastDatabasePlotting",
       "kind": "command",
-      "route": "DISCOVERY_ONLY",
-      "status": "POLICY_RESTRICTED_DISCOVERY_ONLY",
-      "basis": "Excluded from native command execution",
+      "route": "L1",
+      "status": "STATICALLY_MAPPED",
+      "basis": "Non-blasting geometry, production planning or grade data",
       "labels": [
         "露天 岩粉数据库",
         "露天(^O) 岩粉数据库 爆孔柱状图",

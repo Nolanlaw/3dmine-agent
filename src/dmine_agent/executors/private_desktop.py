@@ -2,6 +2,7 @@
 
 import ctypes as C
 from ctypes import wintypes as W
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import subprocess
@@ -163,6 +164,46 @@ class PrivateDesktop:
         if state != 0 or not self._exit_code(handle, C.byref(code)):
             raise C.WinError(C.get_last_error())
         return code.value
+
+    def viewport_input(self, pid, window, verb, x=0.5, y=0.5):
+        """Send viewport-local input without affecting the host input desktop."""
+        if pid not in self._processes or self.poll(pid) is not None:
+            raise ValueError("viewport input requires a running private desktop process")
+        if verb not in ("pick", "finish", "escape") or not (0 < x < 1 and 0 < y < 1):
+            raise ValueError("unsupported private viewport input")
+        with ThreadPoolExecutor(max_workers=1) as worker:
+            worker.submit(self._viewport_input, pid, window, verb, x, y).result()
+
+    def _viewport_input(self, pid, window, verb, x, y):
+        user = C.WinDLL("user32", use_last_error=True)
+        kernel = C.WinDLL("kernel32", use_last_error=True)
+        current = _api(kernel, "GetCurrentThreadId", W.DWORD)
+        previous = self._thread_desktop(current())
+        if not self._set_desktop(self._desktop):
+            raise C.WinError(C.get_last_error())
+        try:
+            owner = W.DWORD()
+            kind = C.create_unicode_buffer(256)
+            size = W.RECT()
+            rect = _api(user, "GetClientRect", W.BOOL, W.HWND, C.POINTER(W.RECT))
+            post = _api(user, "PostMessageW", W.BOOL, W.HWND, W.UINT, W.WPARAM, W.LPARAM)
+            if (not self._window_pid(window, C.byref(owner)) or owner.value != pid or
+                    not self._window_class(window, kind, len(kind)) or
+                    not (kind.value.startswith("Afx:") and kind.value.endswith(":2b")) or
+                    not rect(window, C.byref(size)) or min(size.right, size.bottom) < 2):
+                raise ValueError("target is not the owned VisualMine viewport")
+            point = min(size.right - 1, round(size.right * x)) | (min(size.bottom - 1, round(size.bottom * y)) << 16)
+            messages = {
+                "pick": ((0x0200, 0, point), (0x0201, 1, point), (0x0202, 0, point)),
+                "finish": ((0x0204, 2, point), (0x0205, 0, point)),
+                "escape": ((0x0100, 0x1B, 1), (0x0101, 0x1B, 0xC0000001)),
+            }
+            for event in messages[verb]:
+                if not post(window, *event):
+                    raise C.WinError(C.get_last_error())
+        finally:
+            if not self._set_desktop(previous):
+                raise C.WinError(C.get_last_error())
 
     def stop(self, pid):
         handle = self._processes[pid]

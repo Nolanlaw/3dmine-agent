@@ -13,8 +13,8 @@ from threading import RLock
 from time import monotonic, sleep
 from uuid import uuid4
 
-from ..baseline import PROJECT, is_link, sha256
-from ..camel_ir import valid_ui_action
+from ..baseline import LEGACY_SHADOW_CACHE, PROJECT, PY27_HOME, SHADOW_CACHE, is_link, sha256
+from ..camel_ir import MODELING_INPUTS, valid_ui_action
 from ..command_registry import CommandRegistry, RESTRICTED
 from ..digital_twin import DigitalTwin, UiConflict
 from ..ledger import OperationLedger, WriteConflict, file_lock
@@ -144,7 +144,7 @@ class _WorkspaceSlot:
         with ExitStack() as cleanup:
             desktop = cleanup.enter_context(PrivateDesktop())
             pid = desktop.launch(self.binary / "VisualMine.exe", cwd=self.binary,
-                                 env=runtime_environment(self.shadow, self.shadow.parent / "py27"))
+                                 env=runtime_environment(self.shadow, PY27_HOME))
             pipe = NativePipeClient(pid)
             try:
                 reply = pipe.call(Action.INSPECT)
@@ -173,11 +173,11 @@ class _WorkspaceSlot:
 class NativeProcessPool:
     def __init__(self, shadows, *, probe=None):
         self._roots = {}
-        cache = PROJECT / ".shadow-runtime"
         for name, given in shadows.items():
             path = Path(given)
             root = path.resolve(strict=True)
-            if (not _WORKSPACE_ID.fullmatch(name) or root.parent != cache or "-runtime-" not in root.name or
+            if (not _WORKSPACE_ID.fullmatch(name) or root.parent not in {LEGACY_SHADOW_CACHE, SHADOW_CACHE}
+                    or "-runtime-" not in root.name or
                     is_link(path) or root in self._roots.values()):
                 raise ValueError("each workspace requires a different physical prepared shadow")
             required = ("bin", "bin/nt_x64", "common", "common/config", "work", "bin/nt_x64/VisualMine.exe",
@@ -351,6 +351,10 @@ class NativePipeExecutor:
         if request.route != self.route:
             raise PermissionError("native executor received a different route")
         with self.pool.lock:
+            if request.operation in MODELING_INPUTS:
+                from .modeling import run_workflow
+
+                return run_workflow(request, self.workspace)
             slot = self.pool._slot(self.workspace)
             if request.operation == "bridge.inspect@1" and not request.inputs:
                 try:

@@ -28,7 +28,18 @@ outside the bundle when transferring it.
 | Target | Payload and readback |
 | --- | --- |
 | 3DMine | Canonical `geometry.json` and engineering tables. `from_native_solids` consumes the bridge's `dmine-solid-geometry/v1` output. `to_dmine_meshes` supplies the SDK's L0 mesh shape for validation. |
-| Surpac | ASCII `gN.str` strings and paired `gN.dtm` triangles. The profile writes ordered, 1-based vertex references for each mesh. `blocks.csv` and `block-manifest.json` carry block centres, dimensions, grades and density provenance. |
+| Surpac | ASCII `gN.str` strings and paired `gN.dtm` triangles. Meshes carry a Surpac 2020 XY checksum, ordered 1-based vertex references and reciprocal neighbours. `blocks.csv` and `block-manifest.json` carry block centres, dimensions, grades and density provenance. |
+
+The STR writer ends each segment with a null record, followed by the file end
+record. The paired DTM numbers triangle neighbours across edges AB, BC and CA
+and uses zero on the boundary. The standard checksum formats the stored X and Y
+coordinates as `%8.3f`, substitutes 9 for non-digits, sums the first eight
+columns modulo ten and appends two zeroes. Formatting for the checksum leaves
+the serialized coordinates unchanged. The consumer still reads bundles from
+the previous ASCII profile and verifies the trusted manifest and per-file hashes.
+The archived course sample has nine neighbour records with indices that differ
+from the actual shared edges. Its XY checksum matches the companion STR.
+New exports derive their adjacency directly from triangle edges.
 | MapGIS | WT/WL/WP exchange via corresponding `points.wat` (WMAP9022), `lines.wal` (WMAP9021) and `regions.wap` (WMAP9023) plaintext. Closed arcs use region and endpoint IDs. Z and mesh connectivity stay in the authenticated sidecar for the two-dimensional profile. |
 | ArcGIS Pro | GeoJSON feature layout, ID-keyed geometry WKT table and CRS WKT sidecar. Projected coordinates in the GeoJSON-shaped payload require the declared local CRS on import. For RFC 7946 interoperability choose a separate explicit reprojection step. Mesh triangles are encoded as closed polygon patches. |
 | CorelDRAW | SVG point/line/polygon rendering and metre ASCII DXF with 3D polyline vertices and `3DFACE`. The consumer cross-checks SVG XY against DXF and preserves Z in DXF. |

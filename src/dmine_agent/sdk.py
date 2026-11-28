@@ -12,7 +12,7 @@ from threading import RLock
 from types import MappingProxyType
 
 from .baseline import PROJECT, is_link, sha256
-from .camel_ir import CapabilityAuthority, DataBinding, InputPort, Operation, OUTPUT, compile_plan
+from .camel_ir import MODELING_INPUTS, CapabilityAuthority, DataBinding, InputPort, Operation, OUTPUT, compile_plan
 from .catalog_fts import Catalog
 from .executors.ports import Dispatch, Route
 from .executors.py27_sandbox import Py27SandboxError
@@ -25,6 +25,8 @@ from .observability import CircuitBreaker, CircuitOpen, Trace, TraceBuffer, requ
 _UI_REVISION = InputPort("revision", output_kind="ui_state")
 
 OPERATIONS = {
+    **{operation: Operation(Route.L1, {"file_ref": InputPort("drawing", data=True)},
+                            {"receipt": "native_modeling_receipt"}) for operation in MODELING_INPUTS},
     "drillhole.mdb_audit@1": Operation(Route.L0, {
         "mdb_ref": InputPort("mdb", data=True), "grade_field": InputPort("field", required=False),
         "length": InputPort("positive", required=False),

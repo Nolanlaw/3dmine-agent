@@ -1,4 +1,4 @@
-"""Run the frozen 3DMineBench v1.1 cases against local services and native copies."""
+"""Run 3DMineBench against local services, native copies and modeling evidence."""
 
 from contextlib import ExitStack, closing
 import ctypes as C
@@ -36,7 +36,8 @@ from dmine_agent.protocol_fsm import verify
 from dmine_agent.qa.data_plane import check_data_boundary
 from dmine_agent.qa.metamorphic_suite import FACES, RELATIONS, box
 from dmine_agent.qa.qualification import (
-    BRIDGE, CASE_COUNT, PROBE, REPORT, VISUAL_EVIDENCE, environment, seal, statistics, suites, utc_now,
+    BRIDGE, CASE_COUNT, MODELING_REPORT, PROBE, REPORT, VISUAL_EVIDENCE,
+    environment, model_acceptance, seal, statistics, suites, utc_now,
 )
 from dmine_agent.qa.visual_diff import compare_visuals, export_viewport
 from dmine_agent.sdk import DEFAULT_DIRECTORY, MineClient, Workspace
@@ -430,6 +431,10 @@ class Bench:
         return audit_native(self.case_sources[case["file"]])[case["field"]]
 
     def run_case(self, case):
+        if case["check"] == "wave5_modeling":
+            receipt = self.modeling["cases"][case["topic"]]["receipt"]
+            return {"native_pids": receipt["native_pids"], "l0": receipt["l0"],
+                    "artifacts": receipt["artifacts"]}
         handlers = {
             "fsm": lambda c: self.protocol[c["field"]], "profile": self.profile, "ledger": self.ledger,
             "capability": self.capability, "trace": self.trace, "catalog": self.catalog,
@@ -450,6 +455,10 @@ class Bench:
         if "minimum" in case:
             require(evidence >= case["minimum"], "value fell short of threshold")
         return evidence
+
+    @cached_property
+    def modeling(self):
+        return model_acceptance()
 
     def wave4(self, case):
         operation = case["operation"]
@@ -563,10 +572,12 @@ def main():
     bench.performance["shutdown_verified"] = not running_images() & {"visualmine.exe", "dmineuiaprobe.exe"}
     bench.performance["visualmine_pids"] = sorted(bench.native_pids)
     elapsed = monotonic() - began
+    modeling = ({"path": MODELING_REPORT.relative_to(PROJECT).as_posix(),
+                 "sha256": sha256(MODELING_REPORT)} if MODELING_REPORT.is_file() else None)
     report = seal({"schema": "3dmine-bench-report/v1", "version": __version__, "started_utc": timestamp,
                    "environment": environment(samples=bench.case_sources), "seconds": elapsed,
                    "summary": summary, "results": results, "visual_artifacts": bench.report_artifacts,
-                   "topic_artifacts": bench.topic_artifacts,
+                   "topic_artifacts": bench.topic_artifacts, "modeling_report": modeling,
                    "performance": bench.performance, "sample_paths": [p.relative_to(PROJECT).as_posix()
                                                                      for p in bench.case_sources]})
     atomic_write(REPORT, json_bytes(report) + b"\n")

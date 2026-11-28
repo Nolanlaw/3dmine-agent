@@ -13,70 +13,12 @@ from run_wave2_topics import BRIDGE, DESTINATION, FIXTURES, PROJECT, checked_rec
 
 from dmine_agent.baseline import INSTALL, is_link, load_baseline, sha256
 from dmine_agent.executors.native_pipe_client import Action, Status
-from dmine_agent.executors.ports import Route
+from dmine_agent.executors.workflow_runtime import WorkflowRuntime as Runtime, write
 from dmine_agent.headless.topic_audit import (audit_alignment_intersections, audit_pit_excavation,
                                              audit_pit_report, audit_schedule, audit_schedule_periods,
                                              audit_topic_geometry, audit_ventilation, read_alignment_strings)
-from dmine_agent.sdk import MineClient, Workspace
+from dmine_agent.sdk import Workspace
 from dmine_agent.shadow_launcher import prepare_shadow
-
-
-def write(path, value):
-    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-
-class Runtime:
-    def __init__(self, workspace, raw, tag):
-        self.client = MineClient(workspace)
-        self.slot = workspace._executors[Route.L1].pool._slot(workspace.name)
-        self.raw, self.tag = raw, tag
-        self.steps = []
-
-    def run(self, op, inputs=None):
-        plan = self.client.plan("Topic-" + uuid4().hex, [op]).add("step", op, inputs=inputs)
-        result = self.client.run(plan)["outputs"]["step"]
-        self.steps.append({"operation": op, "inputs": inputs, "result": result})
-        write(self.raw / f"{self.tag}-steps.json", self.steps)
-        if result.get("blocked") and op != "ui.observe@1":
-            raise RuntimeError(f"{op} blocked: {result}")
-        return result
-
-    def inspect(self):
-        return self.run("bridge.inspect@1")["ui_state"]
-
-    def open(self, name):
-        return self.run("bridge.open@1", {"file_ref": f"work://drawing/{name}",
-                                         "ui_tree_revision": self.inspect()["ui_tree_revision"]})["ui_state"]
-
-    def command(self, key, *, modal=None):
-        args = {"command": key, "ui_tree_revision": self.inspect()["ui_tree_revision"]}
-        return self.run("bridge.command@1", args | ({"modal": modal} if modal else {}))
-
-    def observe(self):
-        for _ in range(6):
-            result = self.run("ui.observe@1")
-            if not result.get("blocked"):
-                return result
-            sleep(.15)
-        raise RuntimeError(f"UI observation did not stabilize: {result}")
-
-    def act(self, observed, verb, selector, *, parameter=None, **options):
-        state = observed["ui_state"]
-        action = {"verb": verb, "selector": {"root": state["window"], **selector},
-                  "modal": state["modal_title"], **options}
-        args = {"ui_tree_revision": state["ui_tree_revision"], "action": action}
-        if parameter:
-            args["parameter_ref"] = parameter
-        return self.run("ui.act@1", args)
-
-    def export(self, leaf):
-        state = self.inspect()
-        receipt = self.run("bridge.export@1", {"filename": leaf, "ui_tree_revision": state["ui_tree_revision"]})
-        saved = self.raw / leaf
-        shutil.copyfile(receipt["artifact"]["path"], saved)
-        if sha256(saved) != receipt["artifact"]["sha256"]:
-            raise ValueError("archive copy differs from the native export")
-        return saved
 
 
 def reopen_native(shadow, raw, tag, path):
@@ -348,7 +290,7 @@ def main():
     args = parser.parse_args()
     shadow = prepare_topics()
     tag = uuid4().hex[:8]
-    raw = PROJECT / ".wave4" / "topics" / tag
+    raw = PROJECT / ".wave5" / "wave4-topics" / tag
     raw.mkdir(parents=True)
     results = {"schema": "dmine-wave4-topics/v1", "bridge_sha256": sha256(BRIDGE)}
     for topic in args.topic or handlers:

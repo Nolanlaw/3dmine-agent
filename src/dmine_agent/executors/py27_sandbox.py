@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 import subprocess
 
-from ..baseline import PROJECT, is_link
+from ..baseline import LEGACY_SHADOW_CACHE, PY27_HOME, SHADOW_CACHE, is_link
 from .ports import Dispatch, Route
 from .private_desktop import runtime_environment
 
@@ -88,11 +88,10 @@ class Py27Sandbox:
     route = Route.L2
 
     def __init__(self, shadow: Path, *, timeout=10, native=None):
-        cache = PROJECT / ".shadow-runtime"
         self.shadow = shadow.resolve(strict=True)
-        if self.shadow.parent != cache or is_link(shadow):
+        if self.shadow.parent not in {LEGACY_SHADOW_CACHE, SHADOW_CACHE} or is_link(shadow):
             raise ValueError("expected a physical shadow instance")
-        self.python_home = cache / "py27"
+        self.python_home = PY27_HOME
         self.binary = self.shadow / "bin/nt_x64"
         self.work = self.shadow / "work"
         self.python = self.python_home / "python.exe"

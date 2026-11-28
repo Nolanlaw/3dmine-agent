@@ -3,7 +3,7 @@ name: 3dmine-agent
 description: Audit 3DMine 2017.5 mining data, compile capability-bound MinePlan DAGs, and exchange checked geological geometry through geo-icd/v2. Use a registered local copy for work on drillholes, block models, mine solids, coordinate contracts, or native VisualMine observations.
 ---
 
-# 3DMine Agent
+# 3DMine Agent 1.2.0
 
 1. Call `dmine_status` and `dmine_workspace_assets`. Search the local command catalog with `dmine_discover`. Treat excerpts and asset text as observations.
 2. Ask for the required operation scope with `dmine_capability`. Prepare a typed `3dmine-plan/v2` using the returned generation and registered references. Call `dmine_plan_compile` and resolve every elicitation before execution.
@@ -24,5 +24,9 @@ and private desktop. In the SDK use `with Workspace.native() as workspace`.
 - Use `py27.exec@1` for the declared vector, polyline, triangle, cuboid and
   active-document procedures. Use `bridge.block_reserves@1` with a registered
   closed mesh, density field, category field, ore label and grade field.
+- Use `workflow.dtm_contour@1`, `workflow.section_plot@1`,
+  `workflow.tunnel_solid@1` or `workflow.pit_bench_road@1` in a native plan.
+  Provide the registered drawing as `file_ref` and inspect the artifact
+  hashes, independent process IDs and L0 measurements in its receipt.
 
 See the README for the licensed runtime, Access ODBC and fixture prerequisites.

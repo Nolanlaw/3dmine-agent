@@ -1,7 +1,7 @@
-# 3DMineBench v1.1 | 实机评测
+# 3DMineBench v1.2 | 实机评测
 
-The frozen suite contains 127 scored assertions across protocol/safety,
-mining engineering, adversarial/recovery and native Wave 4 operations. The runner
+The suite contains 131 scored assertions across protocol/safety,
+mining engineering, adversarial/recovery, Wave 4 and Wave 5 modeling. The runner
 uses the project's catalog and ledger, the frozen demonstration copies, a
 licensed private VisualMine desktop, the Py2.7 vendor module and the live
 UIA/MSAA probe. Shared results within a track carry evidence from the same
@@ -11,11 +11,11 @@ receipts for command policy, Py2.7 procedures, active entities and a fenced
 modal write. The later topic cases run the dated scheduler and pit shell export
 through fresh native processes and record their receipts with the benchmark.
 
-题库按协议与安全、矿业工程、对抗与恢复、Wave 4 原生操作四轨冻结。真机轨道通过同一私有会话
+题库覆盖协议与安全、矿业工程、对抗与恢复、Wave 4 原生操作及 Wave 5 建模。真机轨道通过同一私有会话
 复用几何、视觉和块体测量。故障恢复用例退休并重建本次拥有的会话，再验证
 新进程的管道、修订号与无障碍树。每题记录实际执行面、读出和用时。
 
-## Measured result | 实测汇总
+## Historical Wave 4 measured result | Wave 4 实测汇总
 
 | Track / 赛道 | Passed / 总题数 | Pass rate | Wilson 95% CI | Case time / 题目用时 |
 | --- | ---: | ---: | ---: | ---: |
@@ -47,17 +47,31 @@ SSIM 0.992740. The case receipts record failures as well as passes.
 ```powershell
 scripts\Install.cmd --samples
 py -3.12 scripts/stage_wave2_topics.py
+py -3.12 scripts/run_wave5_modeling.py
 py -3.12 benchmarks/run_dmine_bench.py
 scripts\Doctor.cmd --samples --prepare-shadow --iq-oq-pq
 ```
 
 The full run has a 180-second acceptance budget on the qualified host.
-It writes `.wave4/dmine-bench-v1-report.json` and the native PNGs, topic receipts
-and OTLP JSON under `.wave4/bench-evidence/`. Doctor checks the case order,
+It writes `.wave5/dmine-bench-v1-report.json` and the native PNGs, topic receipts
+and OTLP JSON under `.wave5/bench-evidence/`. Doctor checks the case order,
 pass rate, Wilson intervals, build and fixture fingerprints, and both visual and
-topic file hashes, then writes `.wave4/dmine-iq-oq-pq.json` with the linked seals.
+topic file hashes, then writes `.wave5/dmine-iq-oq-pq.json` with the linked seals.
 Native commands execute on an owned Windows desktop. The runner verifies
 that no `VisualMine.exe` or `DmineUiaProbe.exe` remains afterward.
+
+The Wave 5 runner produces `.wave5/wave5-modeling-report.json` with the
+original and working input hashes, the new file hashes and the private desktop
+process IDs for generation and readback. The four M-series cases read those
+receipts, compare the approved metrics, and verify the archived file bytes.
+The modeling process runs separately from the 180-second benchmark.
+
+The tunnel fixture uses the first surveyed straight span from the official
+centreline. The bench fixture uses the official XY boundary at a flat 150 m
+design floor. Its volume is the closed toe-to-crest envelope, evaluated by
+both signed tetrahedra and a vertical surface integral. The native product
+remains an editable bench slope surface. The section uses a native XZ
+viewport PNG with 300-DPI print metadata.
 
 评测机需要 64 位 Python 3.12、Access ODBC、冻结的 3DMine 2017.5、工作区内
 兼容的 Python 2.7 及许可。报告通过 SHA-256 将环境指纹、可视证据和逐题结果
@@ -68,7 +82,7 @@ that no `VisualMine.exe` or `DmineUiaProbe.exe` remains afterward.
 Run `py -3.12 scripts/run_wave4_reserves.py` for the direct VC10 and L0 reserve
 comparison, and `py -3.12 scripts/run_wave4_topics.py` for the native mining
 workflows. Both runners preserve new results and independent readbacks in
-`.wave4/`.
+`.wave5/`.
 
 The native pit run generated one optimum and nine nested shells. The native
 `.3dm` export reopened with ten unchanged meshes. The optimum covers 354,400 m²

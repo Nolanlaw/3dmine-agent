@@ -12,7 +12,7 @@ sys.path.insert(0, str(PROJECT / "src"))
 
 from dmine_agent.baseline import BASELINE, INSTALL, load_baseline, sha256
 from dmine_agent.catalog_fts import Catalog, cui_rows
-from dmine_agent.command_registry import RESTRICTED, restricted_command
+from dmine_agent.command_registry import NON_BLAST_COMMANDS, RESTRICTED, restricted_command
 from dmine_agent.executors.py27_sandbox import Py27Sandbox
 
 CATALOG = PROJECT / ".wave1/catalog.sqlite"
@@ -53,6 +53,8 @@ def command_row(key, kind, title, body, source, observed):
         route, status, basis = "L1", detail["status"], detail["basis"]
     elif key in L1_COMMANDS:
         route, status, basis = "L1", STATIC, L1_COMMANDS[key]
+    elif key in NON_BLAST_COMMANDS:
+        route, status, basis = "L1", STATIC, "Non-blasting geometry, production planning or grade data"
     elif key in L0_EQUIVALENTS:
         route, status, basis = "L0", STATIC, L0_EQUIVALENTS[key]
     elif key in HUMAN_COMMANDS or not body:

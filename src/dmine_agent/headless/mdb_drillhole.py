@@ -59,7 +59,7 @@ exit 0
 """
 
 
-def read_mdb(path: Path, *, scratch: Path = PROJECT / ".wave1/odbc") -> dict:
+def read_mdb(path: Path, *, scratch: Path = PROJECT / ".wave5/odbc") -> dict:
     """Read user tables through 64-bit ACE using a disposable physical copy."""
     path = Path(path)
     if os.name != "nt":

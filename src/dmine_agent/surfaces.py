@@ -153,32 +153,32 @@ def _composite(_, intervals, length):
 REF = STR | {"minLength": 1, "maxLength": 240}
 STANDARD = {"enum": ["GB/T 17766-2020", "JORC 2012"]}
 COMPACT = (
-    tool("status", "Inspect the workspace generation and supported operations.", {}, [], _status),
-    tool("discover", "Rank local commands, aliases, Python classes and manual pages with FTS5.", {
+    tool("status", "List workspace generation and operations.", {}, [], _status),
+    tool("discover", "Search local commands, aliases, Python types and help.", {
         "query": STR | {"minLength": 1, "maxLength": 250}, "limit": bounded(1, 50),
         "kind": {"enum": ["command", "xml_comment", "alias", "pyd_class", "python_enum", "help"]},
     }, ["query"], lambda w, **kw: {"hits": w.catalog.search(**kw)}),
-    tool("catalog_info", "Read local catalog counts and SQLite journal mode.", {}, [],
+    tool("catalog_info", "Read catalog counts and SQLite journal mode.", {}, [],
          lambda w: w.catalog.metadata()),
-    tool("catalog_document", "Retrieve catalog text and provenance by kind and key.", {"kind": STR, "key": STR},
+    tool("catalog_document", "Read catalog text and source by kind and key.", {"kind": STR, "key": STR},
          ["kind", "key"], lambda w, **kw: w.catalog.document(**kw)),
-    tool("workspace_assets", "List registered read-only workspace assets and fingerprints.", {}, [],
+    tool("workspace_assets", "List registered assets and SHA-256 hashes.", {}, [],
          lambda w: {"assets": w.assets()}),
-    tool("capability", "Issue a short-lived capability for available operations.", {
+    tool("capability", "Issue a short-lived operation capability.", {
         "scopes": array({"enum": list(OPERATIONS)}, minimum=1, maximum=len(OPERATIONS)), "ttl": bounded(1, 3600),
     }, [], _capability),
-    tool("plan_compile", "Validate a 3dmine-plan/v2 DAG and report missing parameters.", {"plan": PLAN}, ["plan"],
+    tool("plan_compile", "Validate a plan and report missing inputs.", {"plan": PLAN}, ["plan"],
          lambda w, plan: w.compile(plan).receipt()),
     tool("plan_run", "Compile and run a capability-bound DAG.", {"plan": PLAN}, ["plan"],
          lambda w, plan: w.run(plan)),
-    tool("mdb_audit", "Read a registered Access asset and audit traces and From-To intervals.", {
+    tool("mdb_audit", "Audit Access drillhole traces and intervals.", {
         "ref": REF, "grade_field": STR, "length": NUM | {"exclusiveMinimum": 0},
     }, ["ref"], lambda w, ref, **kw: audit_mdb(w.path_for(ref, "mdb"), **kw)),
-    tool("native_header", "Inspect a registered BLK, 3DM or 3DS asset and report decode scope.", {"ref": REF}, ["ref"],
+    tool("native_header", "Read a registered BLK, 3DM or 3DS header.", {"ref": REF}, ["ref"],
          lambda w, ref: audit_native(w.path_for(ref, "native"))),
-    tool("mesh_audit", "Inspect triangle topology, self-contact, normals and signed volume.", {
+    tool("mesh_audit", "Audit mesh topology, contacts and volume.", {
         "vertices": VERTICES, "faces": FACES}, ["vertices", "faces"], lambda _, **kw: audit_mesh(**kw)),
-    tool("crs_check", "Check a CGCS2000 declaration, coordinate and compatibility.", {
+    tool("crs_check", "Validate CGCS2000 coordinates and CRS compatibility.", {
         "reference": SPATIAL, "coordinate": XYZ, "compare": SPATIAL}, ["reference"], _crs),
     tool("geostat_variogram", "Compute an experimental variogram and optionally fit a model.", {
         "points": POINTS, "grades": GRADES, "bins": bounded(1, 1000), "max_lag": NUM,

@@ -39,6 +39,23 @@
       "command": "cmd /d /c \"native\\Module_99_AgentBridge\\build.cmd && native\\DmineUiaProbe\\build.cmd && py -3.12 -m pytest -q tests/test_wave4_e2e.py tests/test_transports.py\"",
       "timeoutSec": 360,
       "incidentOrigin": "A CUI listing is not executable authorization. A modal receipt must preserve the observed HWND, process and one-use revision."
+    },
+    {
+      "id": "3dmine-wave5-modeling-readback",
+      "title": "Verify Surpac DTM records and four native modeling readbacks",
+      "severity": "high",
+      "surface": "desktop-ui",
+      "triggers": [
+        "src/dmine_agent/interchange/**",
+        "src/dmine_agent/executors/modeling.py",
+        "src/dmine_agent/executors/workflow_runtime.py",
+        "src/dmine_agent/headless/modeling.py",
+        "scripts/run_wave5_modeling.py",
+        "tests/test_wave5_modeling.py"
+      ],
+      "command": "cmd /d /c \".venv\\Scripts\\python.exe scripts/run_wave5_modeling.py && .venv\\Scripts\\python.exe -m pytest -q tests/test_wave5_modeling.py\"",
+      "timeoutSec": 360,
+      "incidentOrigin": "Check STR checksums and reciprocal DTM edges, fence vendor viewport selection, and reopen each fresh modeling export in a new process."
     }
   ]
 }

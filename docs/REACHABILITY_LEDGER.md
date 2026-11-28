@@ -12,7 +12,7 @@
 | `INTERACTIVE_ONLY` | 实机达到需要人确认参数的窗口。 |
 | `POLICY_RESTRICTED_DISCOVERY_ONLY` | 供检索和审计。原生命令桥拒绝执行。 |
 
-命令路由统计 · COMMENT_ONLY 27 · DISCOVERY_ONLY 51 · INTERACTIVE_OR_HUMAN 4 · L0 1 · L1 6 · L3 691
+命令路由统计 · COMMENT_ONLY 27 · DISCOVERY_ONLY 37 · INTERACTIVE_OR_HUMAN 4 · L0 1 · L1 20 · L3 691
 
 ## 专题实机验收
 
@@ -31,7 +31,7 @@
 
 ## Wave 4 原生操作与对账
 
-51 条活动命令保留发现与审计身份。Python 调度器与原生桥分别校验执行策略。
+37 条活动命令保留发现与审计身份。Python 调度器与原生桥分别校验执行策略。
 
 L2 的类型化向量、三维折线、三角形和长方体过程在独立 Py2.7 中执行并读回。活动文档过程通过进程内 Python 读回实体及模型连接状态。L3 在私有桌面实测一次性修订号、模态拒绝、日期写入、按钮点击及主动回读。
 
@@ -204,29 +204,29 @@ L2 的类型化向量、三维折线、三角形和长方体过程在独立 Py2.
 | `AppServerM10Ext::CancelDesignMode` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM10Ext::ChargeHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM10Ext::CopyRingHoles` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM10Ext::CreareArc3By3HPoint` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreareArc3By3HPoint` | L1 | STATICALLY_MAPPED |
 | `AppServerM10Ext::CreateBlastLayout` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM10Ext::CreateHoleBoundary` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM10Ext::CreateMinedStopeBoundary` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreateMinedStopeBoundary` | L1 | STATICALLY_MAPPED |
 | `AppServerM10Ext::CreateParallelHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM10Ext::CreateRingBlastCell` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM10Ext::CreateRingHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM10Ext::CreateRingHole2` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM10Ext::CreateSingleHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM10Ext::CreateStopeSolid` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM10Ext::CreateVerticalPointByHeight` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::CreateStopeSolid` | L1 | STATICALLY_MAPPED |
+| `AppServerM10Ext::CreateVerticalPointByHeight` | L1 | STATICALLY_MAPPED |
 | `AppServerM10Ext::CutBlastCellSolid` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM10Ext::DefineMineDate` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::DefineMineDate` | L1 | STATICALLY_MAPPED |
 | `AppServerM10Ext::DefineRigPosition` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM10Ext::DesignMode` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM10Ext::DisplayRingHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM10Ext::DrawVShap` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::DrawVShap` | L1 | STATICALLY_MAPPED |
 | `AppServerM10Ext::ModifyHole` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM10Ext::PlaneReport` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::PlaneReport` | L1 | STATICALLY_MAPPED |
 | `AppServerM10Ext::PlotBlastCell` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM10Ext::ReportGrade` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM10Ext::ReportHoleToExcel` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM10Ext::SetStopeOffsetDist` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM10Ext::SetStopeOffsetDist` | L1 | STATICALLY_MAPPED |
 | `AppServerM10Ext::Setup` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
 | `AppServerM11::CopyEntityForPlot` | L3 | STATICALLY_MAPPED |
 | `AppServerM11::CopyTextToClipbrd` | L3 | STATICALLY_MAPPED |
@@ -789,12 +789,12 @@ L2 的类型化向量、三维折线、三角形和长方体过程在独立 Py2.
 | `AppServerM8::InsertRoadCrossCrestToe` | L3 | STATICALLY_MAPPED |
 | `AppServerM8::InsertRoadInCrestToe` | L3 | STATICALLY_MAPPED |
 | `AppServerM8::InsertRoadOffsetToe` | L3 | STATICALLY_MAPPED |
-| `AppServerM8::PitBlastOreShap` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM8::PitBlastVoronoiPlot` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM8::PitIBlastDatabaseGradeGrid` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM8::PitIBlastDatabaseImportData` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM8::PitIBlastDatabaseNew` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
-| `AppServerM8::PitIBlastDatabasePlotting` | DISCOVERY_ONLY | POLICY_RESTRICTED_DISCOVERY_ONLY |
+| `AppServerM8::PitBlastOreShap` | L1 | STATICALLY_MAPPED |
+| `AppServerM8::PitBlastVoronoiPlot` | L1 | STATICALLY_MAPPED |
+| `AppServerM8::PitIBlastDatabaseGradeGrid` | L1 | STATICALLY_MAPPED |
+| `AppServerM8::PitIBlastDatabaseImportData` | L1 | STATICALLY_MAPPED |
+| `AppServerM8::PitIBlastDatabaseNew` | L1 | STATICALLY_MAPPED |
+| `AppServerM8::PitIBlastDatabasePlotting` | L1 | STATICALLY_MAPPED |
 | `AppServerM8::PitSchedCutByPolygonRoad` | L3 | STATICALLY_MAPPED |
 | `AppServerM8::PitSchedCutByRoad` | L3 | STATICALLY_MAPPED |
 | `AppServerM8::PitSchedCutByToe` | L3 | STATICALLY_MAPPED |

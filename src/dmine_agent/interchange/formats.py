@@ -11,7 +11,8 @@ from shapely.geometry import LineString, Point, Polygon
 
 from ..headless.crs_guard import check_point
 from . import _number, _require_keys, decode_json, json_bytes
-from .vectors import read_dxf, read_mapgis, read_str, read_svg, write_dxf, write_mapgis, write_str, write_svg
+from .vectors import (read_dtm, read_dxf, read_mapgis, read_str, read_svg,
+                      write_dtm, write_dxf, write_mapgis, write_str, write_svg)
 
 
 TARGETS = {"dmine", "surpac", "mapgis", "arcgis", "coreldraw", "wps"}
@@ -157,28 +158,6 @@ def _validate_wkt(raw, encoding, features):
             raise ValueError("WKT disagrees with the decoded geometry")
 
 
-def _write_dtm(stem, faces):
-    return _csv_text([[f"{stem}.str", "0;algorithm=standard;fields=x", "y"], [0, 0, 0, 0, "END"],
-                      ["OBJECT", 1, ""], ["TRISOLATION", 1, "neighbours=no", "validated=false", "algorithm=standard"],
-                      *[[i, *[v + 1 for v in face], 0, 0, 0, ""] for i, face in enumerate(faces, 1)],
-                      ["END"]])
-
-
-def _read_dtm(raw, encoding, stem):
-    rows = [[cell.strip() for cell in row] for row in _read_csv(raw, encoding) if row]
-    if (len(rows) < 6 or rows[0][0] != f"{stem}.str" or rows[1][:1] != ["0"] or rows[1][-1] != "END" or
-            rows[2][:2] != ["OBJECT", "1"] or rows[3][:2] != ["TRISOLATION", "1"] or rows[-1] != ["END"]):
-        raise ValueError("invalid native ASCII DTM layout")
-    faces = []
-    for i, row in enumerate(rows[4:-1], 1):
-        triangle, *indices = list(map(int, row[:7]))
-        if triangle != i or len(indices) != 6 or any(x <= 0 for x in indices[:3]) or any(
-                not 0 <= x <= len(rows) - 5 for x in indices[3:]):
-            raise ValueError("invalid triangle or adjacency index")
-        faces.append([value - 1 for value in indices[:3]])
-    return faces
-
-
 def _tables_out(doc, encoding, target):
     units = doc["facets"]["units"]
     metric = {axis: units["xy"] if axis in "xy" else units["z"] for axis in "xyz"}
@@ -218,7 +197,7 @@ def write_payload(doc, reference, target, encoding):
             stem = f"g{i}"
             files[stem + ".str"] = write_str(stem, x["coordinates"], x["kind"], encoding)
             if x["kind"] == "mesh":
-                files[stem + ".dtm"] = _write_dtm(stem, x["faces"]).encode(encoding)
+                files[stem + ".dtm"] = write_dtm(stem, x["coordinates"], x["faces"], encoding)
     else:
         files.update(write_mapgis(features, encoding))
     if target == "mapgis":
@@ -256,7 +235,8 @@ def _read_geometry(files, target, encoding, labels, reference):
         for i, label in enumerate(labels, 1):
             stem = f"g{i}"
             points = read_str(files[stem + ".str"], label["kind"], encoding)
-            if label["kind"] == "mesh" and _read_dtm(files[stem + ".dtm"], encoding, stem) != label["faces"]:
+            if (label["kind"] == "mesh" and
+                    read_dtm(files[stem + ".dtm"], stem, points, encoding) != label["faces"]):
                 raise ValueError("DTM triangles differ")
             coordinates.append(points)
     else:

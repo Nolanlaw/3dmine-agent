@@ -9,10 +9,27 @@ from .baseline import PROJECT
 
 LEDGER_PATH = PROJECT / "data/reachability-ledger.json"
 RESTRICTED = "POLICY_RESTRICTED_DISCOVERY_ONLY"
+NON_BLAST_COMMANDS = frozenset({
+    "AppServerM8::PitBlastOreShap",
+    "AppServerM8::PitBlastVoronoiPlot",
+    "AppServerM8::PitIBlastDatabaseGradeGrid",
+    "AppServerM8::PitIBlastDatabaseImportData",
+    "AppServerM8::PitIBlastDatabaseNew",
+    "AppServerM8::PitIBlastDatabasePlotting",
+    "AppServerM10Ext::CreareArc3By3HPoint",
+    "AppServerM10Ext::CreateMinedStopeBoundary",
+    "AppServerM10Ext::CreateStopeSolid",
+    "AppServerM10Ext::CreateVerticalPointByHeight",
+    "AppServerM10Ext::DefineMineDate",
+    "AppServerM10Ext::DrawVShap",
+    "AppServerM10Ext::PlaneReport",
+    "AppServerM10Ext::SetStopeOffsetDist",
+})
 
 
 def restricted_command(key, labels=()):
-    return (key.startswith(("AppServerM10Ext::", "AppServerM18::"))
+    return key not in NON_BLAST_COMMANDS and (
+            key.startswith(("AppServerM10Ext::", "AppServerM18::"))
             or re.search("blast|deton|chargehole|ringhole", key, re.IGNORECASE) is not None
             or any(word in label for label in labels for word in ("爆破", "起爆", "装药")))
 

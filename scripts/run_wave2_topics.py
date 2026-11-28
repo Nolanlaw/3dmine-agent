@@ -11,7 +11,7 @@ from uuid import uuid4
 
 from stage_wave2_topics import DESTINATION, FIXTURES, PROJECT, checked_record
 
-from dmine_agent.baseline import load_baseline, sha256
+from dmine_agent.baseline import PY27_HOME, load_baseline, sha256
 from dmine_agent.executors.native_pipe_client import Action, NativePipeClient, Status
 from dmine_agent.executors.private_desktop import PrivateDesktop, runtime_environment
 from dmine_agent.headless.topic_audit import (
@@ -107,7 +107,7 @@ def session(shadow, raw, tag):
             active = desktop.input_desktop_name()
             binary = shadow / "bin/nt_x64"
             pid = desktop.launch(binary / "VisualMine.exe", cwd=binary,
-                                 env=runtime_environment(shadow, shadow.parent / "py27"))
+                                 env=runtime_environment(shadow, PY27_HOME))
             owned = Session(desktop, shadow, pid, raw, tag)
             try:
                 yield owned

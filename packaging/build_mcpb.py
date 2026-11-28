@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT / f".wave4/3dmine-agent-{version}.mcpb")
+    parser.add_argument("--output", type=Path, default=ROOT / f".wave5/3dmine-agent-{version}.mcpb")
     args = parser.parse_args()
     base = ROOT / "packaging/mcpb"
     files = {name: base / name for name in ("launch.py", "manifest.json")}

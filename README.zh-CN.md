@@ -1,4 +1,4 @@
-# 3DMine Agent 1.1.0
+# 3DMine Agent 1.2.0
 
 3DMine Agent 提供面向 3DMine 2017.5 的独立矿业审计与能力约束原生操作。原生层在
 独占的 Windows 私有桌面启动 VisualMine 所有权会话，采集真实几何、视口及
@@ -59,6 +59,21 @@ otlp = client.workspace.traces.export()
 缺项时返回待询问题，暂不派发。已审核的计算节点可增量复用。中段失败会撤销尚未
 发布的缓存结果并记录私有会话补偿，已提交事实及未知结果保留在账本中供对账。
 
+### 原生建模
+
+在原生 CLI、MCP 或 Python SDK 中申请对应操作的能力范围，再把登记的
+`work://drawing/…` 作为计划节点的 `file_ref`。
+
+| 计划操作 | 输入 | 验收产物 |
+| --- | --- | --- |
+| `workflow.dtm_contour@1` | `.3ds` 高程散点 | 原生地形 `.3dm`、2 m 等高线和独立 XY 三角网复核 |
+| `workflow.section_plot@1` | 单矿体 `.3dm` | 东西向切割线、300 DPI XZ 视口图和图像差分 |
+| `workflow.tunnel_solid@1` | `.3ds` 直线测量中线段 | 封端巷道 `.3dm`、封闭网格与独立体积复核 |
+| `workflow.pit_bench_road@1` | `.3ds` 单个闭合平面坡脚线 | 定高扩展的坡脚/坡顶线、台阶坡面 `.3dm` 和封顶包络体积 |
+
+四条工作流均重新生成文件，并在新启动的私有桌面进程重开。
+运行 `.venv\Scripts\python.exe scripts/run_wave5_modeling.py` 可复现示例，回执位于 `.wave5/`。
+
 ## 工程能力与实测
 
 - **目录与 L0**　目录收录 753 个实时命令、27 个仅注释标识、37 个别名绑定、
@@ -81,7 +96,7 @@ otlp = client.workspace.traces.export()
   属性完整保留，往返坐标漂移为 0 m。 [交换规范](docs/GEO_ICD_V2.md)
 - **可观测性**　全流程六类 Span，支持 W3C TraceContext 与 OTLP JSON。真实管道
   与 Py2.7 故障可触发熔断、单探测半开和恢复。
-- **评测与资质确认**　3DMineBench 共 127 题，按轨道计算 Wilson 95% 区间。
+- **评测与资质确认**　3DMineBench 共 131 题，按轨道计算 Wilson 95% 区间。
   IQ/OQ/PQ 核对安装指纹、回执、原生矿体体积和块体守恒。
   [实测报告与复现](docs/DMINE_BENCH_V1.md)
 
@@ -90,5 +105,5 @@ otlp = client.workspace.traces.export()
 
 发布项包括 [Agent Skill](packaging/skill/SKILL.md)、
 [MCPB 清单](packaging/mcpb/manifest.json)、[SPDX SBOM](packaging/sbom.spdx.json) 和
-[架构决策](docs/adr/README.md)。打包脚本生成 `.wave4/3dmine-agent-1.1.0.mcpb`，
+[架构决策](docs/adr/README.md)。打包脚本生成 `.wave5/3dmine-agent-1.2.0.mcpb`，
 默认以 stdio 启动 hybrid，配置时选择安装后的 Python 和本地目录、样本。

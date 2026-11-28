@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "3dmine-agent"
-version = "1.1.0"
+version = "1.2.0"
 description = "Local 3DMine mining audits, capability-bound plans and fenced native sessions"
 readme = "README.md"
 requires-python = ">=3.12"

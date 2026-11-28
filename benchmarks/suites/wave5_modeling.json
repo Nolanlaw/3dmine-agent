@@ -1,0 +1,30 @@
+{
+  "schema": "3dmine-bench/v1",
+  "track": "wave5_modeling",
+  "cases": [
+    {
+      "id": "M01", "check": "wave5_modeling", "surface": "visualmine", "topic": "dtm_contour", "sessions": 3,
+      "products": ["terrain.3dm", "contours.3ds"],
+      "equals": {"terrain.vertices": 16, "terrain.triangles": 23, "contours.spacing_m": 2},
+      "maximum": {"terrain.coordinate_drift_m": 0.00002, "contours.coordinate_drift_m": 0.00002}
+    },
+    {
+      "id": "M02", "check": "wave5_modeling", "surface": "visualmine", "topic": "section_plot", "sessions": 3,
+      "products": ["section.3ds", "plot-section.png", "reopen-section.png", "section-difference.png"],
+      "equals": {"polylines": 2, "visual.dpi": 300},
+      "maximum": {"hausdorff_m": 0.02, "coordinate_drift_m": 0.00002}
+    },
+    {
+      "id": "M03", "check": "wave5_modeling", "surface": "visualmine", "topic": "tunnel_solid", "sessions": 2,
+      "products": ["tunnel.3dm"],
+      "equals": {"watertight": true, "self_intersections": 0},
+      "maximum": {"volume_relative_residual": 0.000001, "coordinate_drift_m": 0.00002}
+    },
+    {
+      "id": "M04", "check": "wave5_modeling", "surface": "visualmine", "topic": "pit_bench_road", "sessions": 3,
+      "products": ["toe-crest.3ds", "bench.3dm"],
+      "equals": {"height_m": 12, "rim_vertices": 64},
+      "maximum": {"coordinate_drift_m": 0.00002}
+    }
+  ]
+}

@@ -9,7 +9,7 @@ import stat
 import subprocess
 from tempfile import TemporaryDirectory, mkdtemp
 
-from .baseline import BASELINE, INSTALL, PROJECT, inventory, is_link, load_baseline, sha256
+from .baseline import BASELINE, INSTALL, PROJECT, SHADOW_CACHE, inventory, is_link, load_baseline, sha256
 from .cas import atomic_write
 from .ledger import file_lock
 
@@ -41,8 +41,8 @@ def installation_digest(source: Path, relative: str) -> str:
     """Fingerprint opaque license material through a private, disposable copy."""
     if relative.casefold() not in OPAQUE_LICENSES:
         return sha256(source)
-    cache = PROJECT / ".shadow-runtime"
-    cache.mkdir(exist_ok=True)
+    cache = SHADOW_CACHE
+    cache.mkdir(parents=True, exist_ok=True)
     if is_link(cache):
         raise ValueError("opaque staging cache must be physical")
     with TemporaryDirectory(prefix=".opaque-audit-", dir=cache) as folder:
@@ -121,7 +121,7 @@ def _patch_setting(raw: bytes, final: Path) -> bytes:
 
 
 def prepare_shadow(install: Path = INSTALL, baseline: Path = BASELINE,
-                   cache: Path = PROJECT / ".shadow-runtime", *,
+                   cache: Path = SHADOW_CACHE, *,
                    binary_mirror: Path | None = None, instance: str | None = None,
                    bridge: Path | None = None, enable_py27: bool = False,
                    graphics_device: int | None = None) -> dict:
